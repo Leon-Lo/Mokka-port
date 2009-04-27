@@ -33,8 +33,8 @@
  * POSSIBILITY OF SUCH DAMAGE.
  */
 
-#ifndef __btkObjectHandle_h
-#define __btkObjectHandle_h
+#ifndef __btkMEXObjectHandle_h
+#define __btkMEXObjectHandle_h
 
 #include "btkSharedPtr.h"
 
@@ -44,52 +44,52 @@
 
 namespace btk
 {
-	template<typename T> class HandleCollector;
+	template<typename T> class MEXHandleCollector;
 
 	template <typename T>
-	class ObjectHandle 
+	class MEXObjectHandle 
 	{
 	public:
-    static ObjectHandle* FromMexHandle(const mxArray* ma);
+    static MEXObjectHandle* FromMEXHandle(const mxArray* ma);
 
-		ObjectHandle(SharedPtr<T> ptr)
+		MEXObjectHandle(SharedPtr<T> ptr)
 		: mp_Type(&typeid(T)), m_Object(ptr)
 		{
-			//mexPrintf("ObjectHandle::ObjectHandle\n");
+			//mexPrintf("MEXObjectHandle::MEXObjectHandle\n");
 			this->mp_Signature = this; 
-			HandleCollector<T>::RegisterHandle(this);
+			MEXHandleCollector<T>::RegisterHandle(this);
 		} 
 
-		~ObjectHandle()
+		~MEXObjectHandle()
 	 	{
-			//mexPrintf("ObjectHandle::~ObjectHandle\n");
+			//mexPrintf("MEXObjectHandle::~MEXObjectHandle\n");
 			this->mp_Signature = 0;
 		} 
 
-		mxArray* ToMexHandle(); 
-    SharedPtr<T> Get() const {return this->m_Object;};	
+		mxArray* ToMEXHandle(); 
+    SharedPtr<T> GetObject() const {return this->m_Object;};	
 
 	private:
-		ObjectHandle* mp_Signature; 
+		MEXObjectHandle* mp_Signature; 
 		const std::type_info* mp_Type;
 		SharedPtr<T> m_Object;
 
-	  friend class HandleCollector<T>;
+	  friend class MEXHandleCollector<T>;
 	};
 
   template <typename T>
-	class HandleCollector
+	class MEXHandleCollector
  	{
 	public:
-    static void RegisterHandle(ObjectHandle<T>* obj)
+    static void RegisterHandle(MEXObjectHandle<T>* obj)
 		{
-			static HandleCollector singleton;
+			static MEXHandleCollector singleton;
 			singleton.m_Objects.push_back(obj);
 		};
 
-		~HandleCollector()
+		~MEXHandleCollector()
 	 	{
-			for(std::list<ObjectHandle<T>*>::iterator it = this->m_Objects.begin() ; it != this->m_Objects.end() ; ++it)
+			for(std::list<MEXObjectHandle<T>*>::iterator it = this->m_Objects.begin() ; it != this->m_Objects.end() ; ++it)
 		 	{
 				if ((*it)->mp_Signature == *it) // check for valid signature
 					delete *it;
@@ -98,80 +98,85 @@ namespace btk
 		};
 
 	private:
-		HandleCollector() : m_Objects() {};
-		HandleCollector(const HandleCollector& ); // Not implemented;
+		MEXHandleCollector() : m_Objects() {};
+		MEXHandleCollector(const MEXHandleCollector& ); // Not implemented;
 
-		std::list<ObjectHandle<T>*> m_Objects;
+		std::list<MEXObjectHandle<T>*> m_Objects;
 	};
 
 	/**
-	 * @class ObjectHandle
-	 * @brief Handle class for mex-functions.
+	 * @class MEXObjectHandle
+	 * @brief Handle class for MEX-Files functions.
 	 *
 	 * This class (code and documentation) is largely inspired by the 
-	 * %ObjectHandle class of Tim Bailey (2004). The btk::ObjectHandle<T> 
-	 * class is designed to handle shared pointer (@see SharedPtr).
+	 * %ObjectHandle class of Tim Bailey (2004). The btk::MEXObjectHandle 
+	 * class is designed to handle btk::SharedPtr object.
    *
    * @ingroup BTKWrappingMatlab
 	 */
 
   /**
-	 * Convert the btk::ObjectHandle<T> to a mxArray handle (to pass back from mex-function).
+	 * Convert the btk::MEXObjectHandle<T> to a mxArray handle (to pass back from mex-function).
 	 */
 	template <typename T>
-	mxArray* ObjectHandle<T>::ToMexHandle() 
+	mxArray* MEXObjectHandle<T>::ToMEXHandle() 
 	{
 		mxArray* handle  = mxCreateNumericMatrix(1, 1, mxUINT32_CLASS, mxREAL);
-		*reinterpret_cast<ObjectHandle<T>**>(mxGetPr(handle)) = this;
+		*reinterpret_cast<MEXObjectHandle<T>**>(mxGetPr(handle)) = this;
 		return handle;
 	}
 
+  /**
+	 * @fn SharedPtr<T> MEXObjectHandle::GetObject() const
+	 * Returns the object handled.
+	 */
+
 	/**
-	 * @fn ObjectHandle::ObjectHandle(SharedPtr<T> ptr)
+	 * @fn MEXObjectHandle::MEXObjectHandle(SharedPtr<T> ptr)
 	 * Constructor. Handle takes a copy of the object @a ptr as it is a shared pointer.
 	 */
 
 	/**
-	 * @fn ObjectHandle::~ObjectHandle()
+	 * @fn MEXObjectHandle::~MEXObjectHandle()
 	 * Destructor.
 	 */
 
   /**
-	 * Convert mxArray (passed to mex-function) to a btk::ObjectHandle<T>.
+	 * Convert mxArray (passed to mex-function) to a btk::MEXObjectHandle<T>.
 	 */
 	template <typename T>
-	ObjectHandle<T>* ObjectHandle<T>::FromMexHandle(const mxArray* handle) 
+	MEXObjectHandle<T>* MEXObjectHandle<T>::FromMEXHandle(const mxArray* handle) 
 	{
 		if (mxGetClassID(handle) != mxUINT32_CLASS
 				|| mxIsComplex(handle) || mxGetM(handle)!=1 || mxGetN(handle)!=1)
-			mexErrMsgTxt("Parameter is not an ObjectHandle type.");
+			mexErrMsgTxt("Parameter is not an MEXObjectHandle type.");
 
-		ObjectHandle* obj = *reinterpret_cast<ObjectHandle<T>**>(mxGetPr(handle));
+		MEXObjectHandle* obj = *reinterpret_cast<MEXObjectHandle<T>**>(mxGetPr(handle));
 
 		if (!obj) // gross check to see we don't have an invalid pointer
-			mexErrMsgTxt("Parameter is NULL. It does not represent an ObjectHandle object.");
+			mexErrMsgTxt("Parameter is NULL. It does not represent an MEXObjectHandle object.");
 
 		if (obj->mp_Signature != obj) // check memory has correct signature
-			mexErrMsgTxt("Parameter does not represent an ObjectHandle object.");
+			mexErrMsgTxt("Parameter does not represent an MEXObjectHandle object.");
 
 		if (*(obj->mp_Type) != typeid(T)) // check type 
 	 	{
 			mexPrintf("Given: <%s>, Required: <%s>.\n", obj->mp_Type->name(), typeid(T).name());
-			mexErrMsgTxt("Given ObjectHandle does not represent the correct type.");
+			mexErrMsgTxt("Given MEXObjectHandle does not represent the correct type.");
 		}
 
 		return obj;
 	};
 
 	/**
-	 * @class HandleCollector
+	 * @class MEXHandleCollector
 	 * @brief Garbage collector.
 	 *
 	 * Garbage collection singleton (one collector object for each type T).
 	 * Ensures that registered handles are deleted when the ressources are 
 	 * released (they may also be deleted previously without problem).
-	 * The HandleCollector provides protection against resource leaks in the 
-	 * case where 'clear all' is called in MatLab (This is because MatLab will
+	 * The MEXHandleCollector provides protection against resource leaks in the 
+	 * case where 'clear all' is called in Matlab (This is because Matlab will
 	 * call the destructors of statically allocated objects but not free-store
 	 * allocated objects).
    *
@@ -179,52 +184,58 @@ namespace btk
 	 */
 
 	/**
-	 * @fn static void RegisterHandle(ObjectHandle<T>* obj)
+	 * @fn static void MEXHandleCollector::RegisterHandle(MEXObjectHandle<T>* obj)
 	 * Push back the handle @a obj.
 	 */
 
 	/**
-	 * @fn HandleCollector::~HandleCollector()
+	 * @fn MEXHandleCollector::~MEXHandleCollector()
 	 * Destructor. Delete the handles and clear the list.
 	 */
 };
 
 /**
  * Helper function to create mex handle to object @a ptr. 
- * This function remove the need to deal with ObjectHandle<T> 
+ * This function remove the need to deal with MEXObjectHandle<T> 
  * class directly for most common operations.
+ *
+ * @ingroup BTKWrappingMatlab
  */
 template <typename T>
-mxArray* btkOH_create_handle(SharedPtr<T> ptr)
+mxArray* btk_MOH_create_handle(SharedPtr<T> ptr)
 {
-	btk::ObjectHandle<T>* handle = new btk::ObjectHandle<T>(ptr);
-	return handle->ToMexHandle();
+	btk::MEXObjectHandle<T>* handle = new btk::MEXObjectHandle<T>(ptr);
+	return handle->ToMEXHandle();
 };
 
 /**
  * Helper function to obtain object represented by handle. 
- * This function remove the need to deal with ObjectHandle<T> 
+ * This function remove the need to deal with MEXObjectHandle<T> 
  * class directly for most common operations.
+ *
+ * @ingroup BTKWrappingMatlab
  */
 template <typename T>
-SharedPtr<T> btkOH_get_object(const mxArray *mxh)
+SharedPtr<T> btk_MOH_get_object(const mxArray *mxh)
 {
-	btk::ObjectHandle<T>* handle = btk::ObjectHandle<T>::FromMexHandle(mxh);
-	return handle->Get();
+	btk::MEXObjectHandle<T>* handle = btk::MEXObjectHandle<T>::FromMEXHandle(mxh);
+	return handle->GetObject();
 };
 
 /**
  * Helper function to delete handle and its object. 
  * This function can be used when you want to delete manualy the 
  * handle rather than leaving it to garbage collection.
- * This function remove the need to deal with ObjectHandle<T> 
+ * This function remove the need to deal with MEXObjectHandle<T> 
  * class directly for most common operations.
+ *
+ * @ingroup BTKWrappingMatlab
  */
 template <typename T>
-void btkOH_destroy_handle(const mxArray *mxh)
+void btk_MOH_destroy_handle(const mxArray *mxh)
 {
-	btk::ObjectHandle<T>* handle = btk::ObjectHandle<T>::FromMexHandle(mxh);
+	btk::MEXObjectHandle<T>* handle = btk::MEXObjectHandle<T>::FromMEXHandle(mxh);
 	delete handle;
 };
 
-#endif  // __btkObjectHandle_h
+#endif  // __btkMEXObjectHandle_h

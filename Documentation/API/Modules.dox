@@ -1,6 +1,6 @@
 // This file contains only regular modules. Optional modules are described
 // in their respective directory. For example, the BTKWrappingMatlab module 
-// is described in the file Wrapping/Matlab/btkWrappingMatlab.dox 
+// is described in the file Wrapping/Matlab/BTKWrappingMatlab.dox 
 
 /** 
  * @defgroup BTKCommon Common

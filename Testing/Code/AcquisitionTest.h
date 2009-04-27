@@ -48,7 +48,38 @@ CXXTEST_SUITE(AcquisitionTest)
     TS_ASSERT_EQUALS(test->GetMarkerFrameNumber(), 200);
     TS_ASSERT_EQUALS(test->GetAnalogFrameNumber(), 200);
   }
-  
+
+	CXXTEST_TEST(InitMarkerAndAnalog)
+  {
+    btk::Acquisition::Pointer test = btk::Acquisition::New();
+    test->Init(5, 200, 10, 1);
+		TS_ASSERT_EQUALS(test->GetMarkerNumber(), 5);
+    TS_ASSERT_EQUALS(test->GetAnalogNumber(), 10);
+    TS_ASSERT_EQUALS(test->GetMarkerFrameNumber(), 200);
+    TS_ASSERT_EQUALS(test->GetAnalogFrameNumber(), 200);
+  }
+
+  CXXTEST_TEST(InitMarkerOnly)
+  {
+    btk::Acquisition::Pointer test = btk::Acquisition::New();
+    test->Init(5, 200);
+		TS_ASSERT_EQUALS(test->GetMarkerNumber(), 5);
+    TS_ASSERT_EQUALS(test->GetAnalogNumber(), 0);
+    TS_ASSERT_EQUALS(test->GetMarkerFrameNumber(), 200);
+    TS_ASSERT_EQUALS(test->GetAnalogFrameNumber(), 200);
+  }
+
+	CXXTEST_TEST(InitAnalogOnly)
+  {
+    btk::Acquisition::Pointer test = btk::Acquisition::New();
+    test->Init(0, 200, 10);
+		TS_ASSERT_EQUALS(test->GetMarkerNumber(), 0);
+    TS_ASSERT_EQUALS(test->GetAnalogNumber(), 10);
+    TS_ASSERT_EQUALS(test->GetMarkerFrameNumber(), 200);
+    TS_ASSERT_EQUALS(test->GetAnalogFrameNumber(), 200);
+  }
+
+
 };
 
 CXXTEST_SUITE_REGISTRATION(AcquisitionTest)
@@ -56,4 +87,7 @@ CXXTEST_TEST_REGISTRATION(AcquisitionTest, Constructor)
 CXXTEST_TEST_REGISTRATION(AcquisitionTest, SetDurationAndFrequency)
 CXXTEST_TEST_REGISTRATION(AcquisitionTest, SetNumber)
 CXXTEST_TEST_REGISTRATION(AcquisitionTest, SetAnalogFrequencyOnly)
+CXXTEST_TEST_REGISTRATION(AcquisitionTest, InitMarkerAndAnalog)
+CXXTEST_TEST_REGISTRATION(AcquisitionTest, InitMarkerOnly)
+CXXTEST_TEST_REGISTRATION(AcquisitionTest, InitAnalogOnly)
 #endif

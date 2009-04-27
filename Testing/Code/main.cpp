@@ -1,4 +1,4 @@
-#include "config.h"
+#include "tddDefinitions.h"
 
 #ifndef CXXTEST_RUNNING
     #define CXXTEST_RUNNING
