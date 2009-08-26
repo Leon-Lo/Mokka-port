@@ -1,8 +1,8 @@
-function mv = btkSetMarkersValues(h) %#ok
+function btkSetMarkersValues(h, v) %#ok
 %BTKSETMARKERSVALUES Sets markers' coordinates from a matrix
 % 
-%  BTKSETMARKERSVALUES(H, MV) uses the matrix MV to sets markers' coordinates.
-%  The number of rows of the matrix corresponds to the number of point's frame. 
+%  BTKSETMARKERSVALUES(H, V) uses the matrix V to sets markers' coordinates.
+%  The number of rows of the matrix corresponds to the number of frames in the acquisition. 
 %  The number of  columns of this matrix corresponds to the number of extracted 
 %  markers multiplied by 3 (their coordinates X,Y,Z).
 %  The biomechanical acquisition handle H is represented as a 32-bit integer
