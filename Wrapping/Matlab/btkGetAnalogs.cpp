@@ -34,7 +34,7 @@
  */
 
 #include "btkMEXObjectHandle.h"
-#include "btkMEXAdaptMeasures.h"
+#include "btkMEXGetAnalogs.h"
 
 #include <btkAcquisition.h>
 
@@ -45,40 +45,8 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
   if (nlhs > 2)
    mexErrMsgTxt("Too many output arguments.");
 
-  // First output
   btk::Acquisition::Pointer acq = btk_MOH_get_object<btk::Acquisition>(prhs[0]);
-  btk::AnalogCollection::Pointer analogs = acq->GetAnalogs();
-  char** fieldnames = 0;
-  plhs[0] = btkMEXAdaptMeasures<btk::Analog>(analogs, &fieldnames);
-  int numberOfAnalogs = acq->GetAnalogNumber();
-
-  // Second output (optionnal)
-  if (nlhs != 2)
-  {
-    for (int i = 0 ; i < numberOfAnalogs ; ++i)
-      delete[] fieldnames[i];
-    delete[] fieldnames;
-  }
-  else
-  {
-    const char* info[] = {"frequency", "units"};
-    int numberOfFields =  sizeof(info) / (sizeof(char) * 4);
-    plhs[1] = mxCreateStructMatrix(1, 1, numberOfFields, info);
-    // frequency field
-    mxArray* frequency = mxCreateDoubleMatrix(1, 1, mxREAL);
-    *mxGetPr(frequency) = acq->GetAnalogFrequency();
-    mxSetFieldByNumber(plhs[1], 0, 0, frequency);
-    // units field
-    btk::AnalogCollection::ConstIterator itAnalog = analogs->Begin();
-    mxArray* unitsStruct = mxCreateStructMatrix(1, 1, numberOfAnalogs, (const char**)fieldnames);
-    for (int i = 0 ; i < numberOfAnalogs ;++i)
-    {
-      mxSetFieldByNumber(unitsStruct, 0, i, mxCreateString((*itAnalog)->GetUnit().c_str()));
-      ++itAnalog;
-      delete[] fieldnames[i];
-    }
-    delete[] fieldnames;
-    mxSetFieldByNumber(plhs[1], 0, 1, unitsStruct);
-  }
+  
+  btkMEXGetAnalogs(acq, nlhs, plhs);
 };
 

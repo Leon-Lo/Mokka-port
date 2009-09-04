@@ -33,6 +33,9 @@
  * POSSIBILITY OF SUCH DAMAGE.
  */
 
+#ifndef __btkMEXGetPoints_h
+#define __btkMEXGetPoints_h
+
 #include "btkMEXAdaptMeasures.h"
 
 #include <btkAcquisition.h>
@@ -84,3 +87,5 @@ void btkMEXGetPoints(btk::Acquisition::Pointer acq, int nlhs, mxArray *plhs[])
     delete[] fieldnames;
   }
 };
+
+#endif // __btkMEXGetPoints_h
