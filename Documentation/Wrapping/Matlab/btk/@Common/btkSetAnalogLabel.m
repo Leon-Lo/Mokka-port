@@ -1,18 +1,18 @@
 function btkSetAnalogLabel(h, idx_or_label, new_label) %#ok
-%BTKSETANALOGLABEL Modify point's label and return updated points.
+%BTKSETANALOGLABEL Modify analog's label and return updated analogs.
 % 
-%  BTKSETANALOGLABEL(H, INDEX, NEWLABEL) modifies point's label by NEWLABEL for 
-%  the point at the index INDEX.  NEWLABEL must be a non-empty string.
+%  BTKSETANALOGLABEL(H, INDEX, NEWLABEL) modifies analog's label by NEWLABEL for 
+%  the analog at the index INDEX.  NEWLABEL must be a non-empty string.
 %
-%  The point to modify can also be selected by its LABEL.
+%  The analog to modify can also be selected by its LABEL.
 %  BTKSETANALOGLABEL(H, LABEL, NEWLABEL)
 %
-%  This function can also returns updated list of points.
+%  This function can also returns updated list of analogs.
 %  ANALOGS = BTKSETANALOGLABEL(H, INDEX, NEWLABEL)
 %  ANALOGS = BTKSETANALOGLABEL(H, LABEL, NEWLABEL)
 %  The format of ANALOGS is the same than using the function <a href="matlab:help btkGetAnalogs">btkGetAnalogs</a>
 %
-%  This function can also returns updated list of points' informations.
+%  This function can also returns updated list of analogs' informations.
 %  [ANALOGS, ANALOGSINFO] = BTKSETANALOGLABEL(H, INDEX, NEWLABEL)
 %  [ANALOGS, ANALOGSINFO] = BTKSETANALOGLABEL(H, LABEL, NEWLABEL)
 %  The format of ANALOGSINFO is the same than using the function <a href="matlab:help btkGetAnalogs">btkGetAnalogs</a>

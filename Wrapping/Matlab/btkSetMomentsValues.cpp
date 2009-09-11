@@ -33,11 +33,11 @@
  * POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include "btkMEXSpecializedPointValues.h"
+#include "btkMXSpecializedPoint.h"
 
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
 {
-  btkMEXSetSpecializedPointValues(btk::Point::Moment, nlhs, plhs, nrhs, prhs);
+  btkMXSetSpecializedPointValues(btk::Point::Moment, nlhs, plhs, nrhs, prhs);
 };
 
 
