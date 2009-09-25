@@ -64,12 +64,13 @@ namespace btk
     BTK_COMMON_EXPORT void SetFrameNumber(int frameNumber);
     Type GetType() const {return this->m_Type;};
     BTK_COMMON_EXPORT void SetType(Point::Type t);
+    Pointer Clone() const {return Pointer(new Point(*this));};
     
   protected:
     BTK_COMMON_EXPORT Point(const std::string& label, int frameNumber, Type t);
     
   private:
-    Point(const Point& ); // Not implemented.
+    BTK_COMMON_EXPORT Point(const Point& toCopy);
     Point& operator=(const Point& ); // Not implemented.
     
     Residuals m_Residuals;
