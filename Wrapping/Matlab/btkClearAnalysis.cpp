@@ -60,7 +60,7 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
 
   // Char
   const char* names[] = {"NAMES", "CONTEXTS", "SUBJECTS", "UNITS", "DESCRIPTIONS"};
-  int numberOfNames =  sizeof(names) / (sizeof(char) * 4);
+  int numberOfNames =  sizeof(names) / sizeof(char*);
   std::vector<uint8_t> dims = std::vector<uint8_t>(2,0);
   for (int i = 0 ; i < numberOfNames ; ++i)
   {
