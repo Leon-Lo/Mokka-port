@@ -40,7 +40,7 @@
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
 {
   if(nrhs < 2)
-    mexErrMsgTxt("Two intput arguments required.");
+    mexErrMsgTxt("Two input arguments required.");
   if (nlhs > 1)
    mexErrMsgTxt("Too many output arguments.");
 
