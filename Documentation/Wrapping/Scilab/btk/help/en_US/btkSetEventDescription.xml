@@ -52,6 +52,9 @@ events = btkSetEventDescription(h, label, desc)
       <member>
         <link linkend="btkSetEventId">btkSetEventId</link>
       </member>
+      <member>
+        <link linkend="btkSetEventTime">btkSetEventTime</link>
+      </member>
     </simplelist>
   </refsection>
 </refentry>
