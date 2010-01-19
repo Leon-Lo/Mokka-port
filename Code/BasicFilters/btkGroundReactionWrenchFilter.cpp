@@ -85,17 +85,21 @@ namespace btk
   /**
    * @fn double GroundReactionWrenchFilter::GetThresholdValue() const
    * Returns the value used to suppress PWA computed with a Fz value lower or equal than it.
+   * 
+   * The threshold must be activated (see GroundReactionWrenchFilter::SetThresholdState) to be used during the computation of the PWA.
    */
   
   /**
    * Sets the threshold value.
+   *
+   * The threshold must be activated (see GroundReactionWrenchFilter::SetThresholdState) to be used during the computation of the PWA.
    */
   void GroundReactionWrenchFilter::SetThresholdValue(double v)
   {
     if (fabs(this->m_ThresholdValue - v) <= std::numeric_limits<double>::epsilon())
       return;
     if (v < 0.0)
-      btkErrorMacro("Negative threshold has no effect on the alogrithm because it compares the threshold value with the absolue value of Fz.");
+      btkErrorMacro("Negative threshold has no effect on the algorithm because it compares the threshold value with the absolute value of Fz.");
     this->m_ThresholdValue = v;
     this->Modified();
   };
