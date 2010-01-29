@@ -28,7 +28,7 @@ CXXTEST_SUITE(ANCFileReaderTest)
     TS_ASSERT_EQUALS(acq->GetFirstFrame(), 1);
     TS_ASSERT_EQUALS(acq->GetPointFrequency(), 1000.0);
     TS_ASSERT_EQUALS(acq->GetPointNumber(), 0);
-    TS_ASSERT_EQUALS(acq->GetPointFrameNumber(), 5345);
+    TS_ASSERT_EQUALS(acq->GetPointFrameNumber(), 5346);
     TS_ASSERT_EQUALS(acq->GetAnalogFrequency(), 1000.0);
     TS_ASSERT_EQUALS(acq->GetAnalogNumber(), 28);
     TS_ASSERT_EQUALS(acq->GetPointUnit(), "mm");

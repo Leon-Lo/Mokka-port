@@ -55,7 +55,7 @@ CXXTEST_SUITE(ANCFileWriterTest)
 
     for(int i = 0 ; i < 28 ; ++i)
     {
-      for(int j = 0 ; j < 5345 ; ++j)
+      for(int j = 0 ; j < 5346 ; ++j)
       {
         TS_ASSERT_DELTA(acq->GetAnalog(i)->GetValues()(j), acq2->GetAnalog(i)->GetValues()(j), 0.0001);
       }
