@@ -30,11 +30,11 @@
     <title>Description</title>
     <para>Remove the events of the acquisition</para>
     <para> Use functions <link linkend="btkAppendEvent">btkAppendEvent</link> and <link linkend="btkRemoveEvent">btkRemoveEvent</link> to set acquisition's events</para>
-    <para>The acquisition is represented by the handle <literal>h</literal>. This handle is obtained  by the use of a btk* function.</para>
+    <para>The acquisition is represented by the handle <literal>h</literal>. This handle is obtained by the use of a btk* function.</para>
   </refsection>
   <refsection>
     <title>Examples</title>
-    <programlisting role="example">btkClearAnalysis(h)</programlisting>
+    <programlisting role="example">btkClearEvents(h)</programlisting>
   </refsection>
   <refsection>
     <title>See Also</title>
