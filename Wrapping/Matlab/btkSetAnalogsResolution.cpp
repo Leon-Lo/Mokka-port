@@ -34,7 +34,6 @@
  */
 
 #include "btkMXObjectHandle.h"
-#include "btkMXPoint.h"
 
 #include <btkAcquisition.h>
 
@@ -46,7 +45,7 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
   btkMXCheckNoOuput(nlhs, plhs); // Only when there is no output for the function.
 
   if (!mxIsChar(prhs[1]) && (!mxIsNumeric(prhs[1]) || mxIsEmpty(prhs[1]) || mxIsComplex(prhs[1]) || (mxGetNumberOfElements(prhs[1]) != 1)))
-    mexErrMsgTxt("Analog resolution must be set by a scalr integer value.");
+    mexErrMsgTxt("Analog resolution must be set by a single integer value.");
   
   int ar = static_cast<int>(mxGetScalar(prhs[1]));
   btk::Acquisition::AnalogResolution res = btk::Acquisition::Bit12;

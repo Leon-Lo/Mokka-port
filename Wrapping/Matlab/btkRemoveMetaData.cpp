@@ -42,7 +42,7 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
 {
   if(nrhs < 2)
     mexErrMsgTxt("Two inputs required.");
-  if (nlhs > 2)
+  if (nlhs > 1)
     mexErrMsgTxt("Too many output arguments.");
 
   for (int i = 1 ; i < nrhs ; ++i)
@@ -52,40 +52,12 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
   }
   
   btk::Acquisition::Pointer acq = btk_MOH_get_object<btk::Acquisition>(prhs[0]);
-  btk::MetaData::Pointer md = acq->GetMetaData();
+  btk::MetaData::Iterator it;
+  btk::MetaData::Pointer parent = btkMXExtractMetaDataIterator(&it, nrhs-1,  prhs, acq->GetMetaData());
   
-  btk::MetaData::Iterator it = md->End();
-  for (int i = 1 ; i < nrhs ; ++i)
-  {
-    if (mxIsChar(prhs[i]))
-    {
-      size_t strlen_ = (mxGetM(prhs[i]) * mxGetN(prhs[i]) * sizeof(mxChar)) + 1;
-      char* label = (char*)mxMalloc(strlen_);
-      mxGetString(prhs[i], label, strlen_);
-      it = md->FindChild(label);
-      if (it == md->End())
-      {
-        std::string err = "No metadata with label: '" + std::string(label) + "'.";
-        mxFree(label);
-        mexErrMsgTxt(err.c_str());
-      }
-      mxFree(label);
-    }
-    else
-    {
-      int idx = static_cast<int>(mxGetScalar(prhs[i])) - 1;
-      if ((idx < 0) || (idx >= md->GetChildNumber()))
-        mexErrMsgTxt("Metadata's index out of range.");
-      it = md->Begin();
-      std::advance(it, idx);
-    }
-    
-    if (i == (nrhs - 1))
-      md->RemoveChild(it);
-    else
-      md = *it;
-  }
+  parent->RemoveChild(it);
   
-  plhs[0] = btkMXCreateMetaDataStructure(acq->GetMetaData());
+  if (nlhs > 0)
+    plhs[0] = btkMXCreateMetaDataStructure(acq->GetMetaData());
 };
 
