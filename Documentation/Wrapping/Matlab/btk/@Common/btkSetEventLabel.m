@@ -1,14 +1,14 @@
 function btkSetEventLabel(h, index, newlabel) %#ok
-%BTKSETEVENTLABEL Modify the time of the selected event.
+%BTKSETEVENTLABEL Modify the label of the selected event.
 % 
 %  BTKSETEVENTLABEL(H, INDEX, NEWLABEL) modifies event's label by NEWLABEL.
 %  INDEX must be a single integer value.
 %
-%  This function can also returns updated list of events.
+%  This function can also returns an updated list of events.
 %  EVENTS = BTKSETEVENTLABEL(H, INDEX, NEWLABEL)
 %  The format of EVENTS is the same than using the function <a href="matlab:help btkGetEvents">btkGetEvents</a>.
 %
-%  This function can also returns updated list of events' informations.
+%  This function can also returns an updated list of events' informations.
 %  [EVENTS, EVENTSINFO] = BTKSETEVENTLABEL(H, INDEX, NEWLABEL)
 %  The format of EVENTSINFO is the same than using the function <a href="matlab:help btkGetEvents">btkGetEvents</a>.
 %
