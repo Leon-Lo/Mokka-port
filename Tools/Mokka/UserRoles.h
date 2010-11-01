@@ -49,6 +49,9 @@ typedef enum {markerId = Qt::UserRole + 10,
               markerColorIndex,
               markerTrajectoryActived} markerProperty;
               
+typedef enum {analogId = Qt::UserRole + 100,
+              } analogProperty;
+              
 typedef enum {eventFrame = Qt::UserRole + 20,
               eventId,
               eventLabel,
