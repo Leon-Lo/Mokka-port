@@ -40,10 +40,11 @@
 
 namespace btk
 {
-  static const unsigned long VTKMarkersListUpdateEvent = vtkCommand::UserEvent + 1;
+  static const unsigned long VTKMarkersListUpdatedEvent = vtkCommand::UserEvent + 1;
   static const unsigned long VTKMarkerPickedEvent = vtkCommand::UserEvent + 2;
-  static const unsigned long VTKMarkersPickedEvent = vtkCommand::UserEvent + 3;
-  static const unsigned long VTKMarkersToggleTrajectoryEvent = vtkCommand::UserEvent + 4;
+  static const unsigned long VTKToggleMarkerPickedEvent = vtkCommand::UserEvent + 3;
+  static const unsigned long VTKToggleMarkerTrajectoryPickedEvent = vtkCommand::UserEvent + 4;
+  static const unsigned long VTKToggleMarkersSelectedEvent = vtkCommand::UserEvent + 5;
 };
 
 #endif // __btkVTKCommandEvents_h
