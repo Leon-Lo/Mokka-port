@@ -60,6 +60,11 @@ typedef enum {eventFrame = Qt::UserRole + 20,
               eventTime,
               eventSubject,
               eventVisible} eventInformation;
+              
+typedef enum {segmentId = Qt::UserRole + 110,
+              segmentLabel, 
+              segmentDescription,
+              segmentDisabled} segmentProperty;
 
 static const int checkState2 = Qt::UserRole + 30;
 static const int metadataInfoFirstValue = Qt::UserRole + 41;
