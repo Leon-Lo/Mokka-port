@@ -75,5 +75,5 @@ protected:
 private:
   void finalizeUi();
 };
-    
+
 #endif // CompositeView_h
