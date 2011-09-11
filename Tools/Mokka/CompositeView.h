@@ -46,7 +46,8 @@ class CompositeView : public AbstractView
   
 public:
   enum {Viz3D = 0, Viz3DProjection, Viz3DOrthogonal, 
-        Chart, ChartPoint, ChartAnalog};
+        Chart, ChartPoint, ChartAnalog,
+        Console, ConsoleLogger};
   
   CompositeView(QWidget* parent = 0);
   // ~CompositeView(); // Implicit
