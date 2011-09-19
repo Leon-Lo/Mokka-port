@@ -50,13 +50,14 @@ public:
   
   virtual AbstractView* clone() const {return new AbstractView;};
   
+  virtual int optionStackIndexFromViewComboIndex(int /* idx */) const {return -1;};
+  virtual int viewStackIndexFromViewComboIndex(int /* idx */) const {return -1;};
+  
 public slots:
   void setFocus(Qt::FocusReason reason);
   void setCurrentIndex(int idx);
   
 protected:
-  virtual int optionStackIndexFromViewComboIndex(int /* idx */) const {return -1;};
-  virtual int viewStackIndexFromViewComboIndex(int /* idx */) const {return -1;};
   virtual void finalizeView(int /* idx */) {};
   virtual void adaptLayoutStrech(int /* idx */) {};
   
