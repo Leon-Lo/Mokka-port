@@ -44,9 +44,12 @@
 #include <btkEvent.h>
 #include <btkAnalog.h>
 #include <btkPoint.h>
+#include <btkForcePlatform.h>
+#include <btkForcePlatformTypes.h>
 #include <btkEventCollection.h>
 #include <btkAnalogCollection.h>
 #include <btkPointCollection.h>
+#include <btkForcePlatformCollection.h>
 #include <btkMetaDataInfo.h>
 #include <btkMetaData.h>
 #include <btkMetaDataUtils.h>
@@ -54,7 +57,8 @@
 
 #include "btkCommonSwig_Event.h"
 #include "btkCommonSwig_Analog.h"
-#include <btkCommonSwig_Point.h>
+#include "btkCommonSwig_Point.h"
+#include "btkCommonSwig_ForcePlatform.h"
 #include "btkCommonSwig_Collection.h"
 #include "btkCommonSwig_MetaData.h"
 #include "btkCommonSwig_Acquisition.h"
