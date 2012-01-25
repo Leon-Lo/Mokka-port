@@ -43,14 +43,16 @@ typedef enum {
   MarkerType,
   PointType,
   AnalogType,
-  ForcePlateType
+  ForcePlateType,
+  VideoType
 } ModelItemTypes;
 
 typedef enum {
   PointId = Qt::UserRole + 1, 
   AnalogId,
   ForcePlateId, 
-  SegmentId
+  SegmentId,
+  VideoId
 } ModelItemIdRole;
 
 #endif // UserDefined_h
