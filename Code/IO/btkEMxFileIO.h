@@ -53,7 +53,7 @@ namespace btk
   
   class EMxFileIO : public AcquisitionFileIO
   {
-    BTK_IO_FILE_SUPPORTED_EXTENSIONS("EMG")
+    BTK_IO_FILE_SUPPORTED_EXTENSIONS(Extension("EMG", "BTS Bioengineering"))
     BTK_IO_FILE_ONLY_READ_OPERATION
     
   public:
