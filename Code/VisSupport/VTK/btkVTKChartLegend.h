@@ -50,20 +50,24 @@ namespace btk
     
     virtual ~VTKChartLegend();
     
-    const float* GetPadding() const {return this->mp_Padding;};
-    void SetPadding(float left, float bottom, float right, float top) {float padding[4] = {left, bottom, right, top}; this->SetPadding(padding);};
-    BTK_VTK_EXPORT void SetPadding(float padding[4]);
-    
-    float GetSymbolWidth() const {return this->m_SymbolWidth;};
-    BTK_VTK_EXPORT void SetSymbolWidth(float width);
+    const float* GetPaddingGeometry() const {return this->mp_PaddingGeometry;};
+    void SetPaddingGeometry(float left, float bottom, float right, float top) {float padding[4] = {left, bottom, right, top}; this->SetPaddingGeometry(padding);};
+    BTK_VTK_EXPORT void SetPaddingGeometry(float padding[4]);
+
+#if ((VTK_MAJOR_VERSION == 5) && (VTK_MINOR_VERSION < 8))
+    int GetSymbolWidth() const {return this->SymbolWidth;};
+    BTK_VTK_EXPORT void SetSymbolWidth(int width);
+  protected:
+    int SymbolWidth;
+  public:
+#endif
     
     BTK_VTK_EXPORT virtual bool Paint(vtkContext2D* painter);
     
   protected:
     BTK_VTK_EXPORT VTKChartLegend();
     
-    float mp_Padding[4]; // left, bottom, right, top
-    float m_SymbolWidth;
+    float mp_PaddingGeometry[4]; // left, bottom, right, top
     
   private:
      VTKChartLegend(const VTKChartLegend& ); // Not implemented.
