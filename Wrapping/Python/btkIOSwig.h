@@ -53,6 +53,8 @@
 #include <btkTRBFileIO.h>
 #include <btkTRCFileIO.h>
 #include <btkXLSOrthoTrakFileIO.h>
+// - Delsys
+#include "btkDelsysEMGFileIO.h"
 // - BTS Bioengineering
 #include <btkTDFFileIO.h> 
 // - Elite IOs
