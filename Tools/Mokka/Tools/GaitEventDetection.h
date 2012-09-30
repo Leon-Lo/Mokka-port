@@ -36,13 +36,15 @@
 #ifndef GaitEventDetection_h
 #define GaitEventDetection_h
 
-#include "AcquisitionTool.h"
+#include "../AbstractTool.h"
 
-class GaitEventDetection : public AcquisitionTool
+class GaitEventDetection : public AbstractTool
 {
 public:
+  static void RegisterTool(ToolsManager* manager);
+  
   GaitEventDetection(QWidget* parent = 0);  
-  virtual bool run(QUndoCommand* acquisitionParentCmd, Acquisition* const acq);
+  virtual bool run(ToolCommands* cmds, ToolsData* const data);
   
 private:
   enum {ManualMapping = 0};
