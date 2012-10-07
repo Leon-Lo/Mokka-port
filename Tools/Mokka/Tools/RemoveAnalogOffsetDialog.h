@@ -36,22 +36,26 @@
 #ifndef RemoveAnalogOffsetDialog_h
 #define RemoveAnalogOffsetDialog_h
 
-#include "ui_RemoveAnalogOffsetDialog.h"
+#include "AnalogToolOptionDialog.h"
 
-#include <QDialog>
+class QSpinBox;
 
-class Acquisition; 
-
-class RemoveAnalogOffsetDialog : public QDialog, public Ui::RemoveAnalogOffsetDialog
+class RemoveAnalogOffsetDialog : public AnalogToolOptionDialog
 {
   Q_OBJECT
   
 public:
   RemoveAnalogOffsetDialog(QWidget* parent = 0);
-  void initialize(const QList<int>& selectedAnalogIds, const Acquisition* const acq);
   
-private slots:
-  void checkAnalogSelection();
+  QRadioButton* firstFramesButton;
+  QSpinBox* firstFramesSpinBox;
+  QRadioButton* lastFramesButton;
+  QSpinBox* lastFramesSpinBox;
+  QRadioButton* allFramesButton;
+
+protected:
+  virtual void initializeOptions(const Acquisition* const acq);
+  virtual void saveOptionsSettings();
 };
 
 #endif // RemoveAnalogOffsetDialog_h
