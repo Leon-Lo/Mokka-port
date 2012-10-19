@@ -35,6 +35,7 @@
  
 #include "Tools/RemoveAnalogOffset.h"
 #include "Tools/RectifyAnalog.h"
+#include "Tools/ScaleAnalog.h"
 #include "Tools/SmoothAnalog.h"
 #include "Tools/GaitEventDetection.h"
 
@@ -49,6 +50,7 @@ void ToolsManager::init()
   // ANALOG
   RemoveAnalogOffset::RegisterTool(this);
   RectifyAnalog::RegisterTool(this);
+  ScaleAnalog::RegisterTool(this);
   SmoothAnalog::RegisterTool(this);
   
   // EVENT
