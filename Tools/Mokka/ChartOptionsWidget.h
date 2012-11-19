@@ -51,7 +51,7 @@ public:
   
   ChartOptionsWidget(QWidget* parent = 0);
   
-  void setPlot(int rowIdx, const QString& label, const QColor& color, double width, bool visible, bool discarded);
+  void setPlot(int rowIdx, const QString& label, const QColor& color, double width, bool visible, bool discarded, bool disabled);
   void clear();
   void setPlotOptionEnabled(bool enabled);
   QList<int> selectedPlots() const;
