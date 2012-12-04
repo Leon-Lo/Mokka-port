@@ -34,6 +34,7 @@
  */
  
 #include "Tools/RemoveAnalogOffset.h"
+#include "Tools/FilterAnalog.h"
 #include "Tools/RectifyAnalog.h"
 #include "Tools/ScaleAnalog.h"
 #include "Tools/SmoothAnalog.h"
@@ -49,6 +50,7 @@ void ToolsManager::init()
   
   // ANALOG
   RemoveAnalogOffset::RegisterTool(this);
+  FilterAnalog::RegisterTool(this);
   RectifyAnalog::RegisterTool(this);
   ScaleAnalog::RegisterTool(this);
   SmoothAnalog::RegisterTool(this);
