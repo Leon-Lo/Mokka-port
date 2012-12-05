@@ -60,6 +60,7 @@ public:
   void show(bool s);
   
   QWidget* view(int viewEnumIndex) const {return this->viewStack->widget(this->viewStackIndexFromViewComboIndex(this->convertEnumIndexToComboIndex(viewEnumIndex)));};
+  QWidget* currentView() const {return this->viewStack->currentWidget();};
   
   virtual AbstractView* clone() const;
   void copyOptions(CompositeView* from);
