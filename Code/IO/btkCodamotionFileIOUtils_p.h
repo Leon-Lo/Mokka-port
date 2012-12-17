@@ -41,6 +41,7 @@
 #include "btkMetaDataUtils.h"
 
 #include "Open3DMotion/MotionFile/MotionFileFormat.h"
+#include "Open3DMotion/MotionFile/MotionFileFormatList.h"
 #include "Open3DMotion/MotionFile/MotionFileHandler.h"
 #include "Open3DMotion/OpenORM/TreeValue.h"
 #include "Open3DMotion/OpenORM/Mappings/RichBinary/BinMemFactoryDefault.h"
@@ -60,9 +61,8 @@ namespace btk
     virtual ~CodamotionFileIOException() throw() {};
   };
   
-  void FillAcquisitionFromOpen3DMotion_p(Acquisition::Pointer output, const std::string& filename, 
-                                         Open3DMotion::MotionFileFormat* ff, const Open3DMotion::MotionFileHandler& handler, 
-                                         std::ifstream& ifs, Open3DMotion::BinMemFactory& memfactory, const Open3DMotion::TreeValue* readoptions);
+  void FillAcquisitionFromOpen3DMotion_p(Acquisition::Pointer output, const std::string& filename, std::ifstream& ifs,
+                                          Open3DMotion::MotionFileHandler& handler, const Open3DMotion::MotionFileFormatList& formatlist);
 };
 
 #endif // __btkCodamotionFileIOUtils_h
