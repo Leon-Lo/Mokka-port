@@ -40,11 +40,11 @@
 
 #include <btkPoint.h>
 
-void btkMXCreateSpecializedPointsStructure(
-    btk::Point::Type t,
-    int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]);
+void btkMXCreateSpecializedPointsStructure(btk::Point::Type t, int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]);
 void btkMXGetSpecializedPointValues(btk::Point::Type t, int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]);
 void btkMXSetSpecializedPointValues(btk::Point::Type t, int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]);
+void btkMXGetSpecializedPointResiduals(btk::Point::Type t, int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]);
+void btkMXSetSpecializedPointResiduals(btk::Point::Type t, int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]);
 
 #if !defined(SCI_MEX)
   #include "btkMXSpecializedPoint.cxx"

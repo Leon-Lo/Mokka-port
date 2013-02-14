@@ -1,5 +1,5 @@
 function v = btkGetPointsValues(h) %#ok
-%BTKGETPOINTSVALUES Extract scalars' components and store them in a matrix
+%BTKGETPOINTSVALUES Extract points' components and store them in a matrix
 % 
 %  V = BTKGETPOINTSVALUES(H) returns a matrix of real.  The number of rows
 %  of this matrix corresponds to the number of frames in the acquisition.
