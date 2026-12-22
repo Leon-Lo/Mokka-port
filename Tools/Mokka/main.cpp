@@ -38,6 +38,7 @@
 #include "MainWindow.h"
 
 #include <QSurfaceFormat>
+#include <QFileOpenEvent>
 #include <QVTKOpenGLNativeWidget.h>
 #include "LoggerWidget.h"
 
@@ -118,6 +119,28 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
     */
   }
 #else
+// macOS sends a file open event when the user double-clicks a file in the Finder.
+// This filter gives the file to the main window.
+class FileOpenEventFilter : public QObject
+{
+public:
+  FileOpenEventFilter(MainWindow* mw) : QObject(mw), mp_MainWindow(mw) {};
+protected:
+  bool eventFilter(QObject* obj, QEvent* event) override
+  {
+    if (event->type() == QEvent::FileOpen)
+    {
+      const QString filename = static_cast<QFileOpenEvent*>(event)->file();
+      if (!filename.isEmpty())
+        this->mp_MainWindow->openFile(filename);
+      return true;
+    }
+    return QObject::eventFilter(obj, event);
+  };
+private:
+  MainWindow* mp_MainWindow;
+};
+
 int main(int argc, char *argv[])
 {
 #endif
@@ -148,6 +171,7 @@ int main(int argc, char *argv[])
   MainWindow mw;
   QObject::connect(&app, SIGNAL(focusChanged(QWidget*, QWidget*)), &mw, SLOT(toggleEditActions(QWidget*, QWidget*)));
   mw.show();
+  app.installEventFilter(new FileOpenEventFilter(&mw));
   
   if (acquisition.IsAssigned())
     mw.openFile(QString::fromStdString(acquisition.GetValue()));
