@@ -16,10 +16,17 @@ Use the Homebrew `cmake` (`/opt/homebrew/bin/cmake`). Qt 6 needs CMake 3.25 or l
 
 ## Build
 
-Run these commands from the folder that holds `BTKCore`:
+Put the source in a folder `source`, with the build next to it:
 
 ```sh
-/opt/homebrew/bin/cmake -S BTKCore -B build -G Ninja \
+mkdir mokka-mac && cd mokka-mac
+git clone https://github.com/Leon-Lo/mokka-mac.git source
+```
+
+Run these commands in `mokka-mac`:
+
+```sh
+/opt/homebrew/bin/cmake -S source -B build -G Ninja \
   -DCMAKE_BUILD_TYPE=Release \
   -DCMAKE_PREFIX_PATH=/opt/homebrew \
   -DBTK_USE_VISSUPPORT=ON -DBTK_USE_VTK=ON -DBUILD_TOOLS=ON \
@@ -38,7 +45,7 @@ Copy the app, add Qt with `macdeployqt`, then add the VTK libraries:
 rm -rf dist && mkdir dist
 cp -R build/bin/Mokka.app dist/
 /opt/homebrew/bin/macdeployqt dist/Mokka.app -always-overwrite
-python3 BTKCore/Packaging/macOS/fix_bundle.py dist/Mokka.app
+python3 source/Packaging/macOS/fix_bundle.py dist/Mokka.app
 ```
 
 The script prints `OK` when no library comes from Homebrew.
