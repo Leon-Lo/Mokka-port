@@ -36,6 +36,9 @@
 #include "mokkaConfigure.h"
 
 #include "MainWindow.h"
+
+#include <QSurfaceFormat>
+#include <QVTKOpenGLNativeWidget.h>
 #include "LoggerWidget.h"
 
 #include <QApplication>
@@ -135,8 +138,10 @@ int main(int argc, char *argv[])
   
   LoggerWidget::redirectCout();
   LoggerWidget::redirectCerr();
-  qInstallMsgHandler(LoggerWidget::messageHandler);
+  qInstallMessageHandler(LoggerWidget::messageHandler);
   
+  // VTK 9 needs an OpenGL 3.2 Core Profile context. On macOS it must be set before the QApplication is created.
+  QSurfaceFormat::setDefaultFormat(QVTKOpenGLNativeWidget::defaultFormat());
   QApplication app(argc, argv);
   QCoreApplication::setApplicationName("Mokka");
   LOG_INFO(QObject::tr("Starting Mokka.")); // The QApplication must be created before this line ("QPixmap: Must construct a QApplication before a QPaintDevice").

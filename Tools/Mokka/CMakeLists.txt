@@ -1,7 +1,8 @@
-FIND_PACKAGE(Qt4 REQUIRED)
-SET(QT_USE_QTNETWORK TRUE)
-SET(QT_USE_PHONON TRUE)
-INCLUDE(${QT_USE_FILE})
+# macOS port: Qt 6 (Phonon is replaced by Qt Multimedia).
+FIND_PACKAGE(Qt6 REQUIRED COMPONENTS Core Gui Widgets Network Multimedia MultimediaWidgets OpenGLWidgets Core5Compat)
+SET(CMAKE_AUTOMOC ON)
+SET(CMAKE_AUTOUIC ON)
+SET(CMAKE_AUTORCC ON)
 
 SET(MOKKA_VERSION_MAJOR 0)
 SET(MOKKA_VERSION_MINOR 6)
@@ -155,13 +156,11 @@ ENDIF(APPLE)
 
 INCLUDE_DIRECTORIES(${CMAKE_CURRENT_BINARY_DIR}
                     ${CMAKE_CURRENT_SOURCE_DIR}
-                    ${QT_INCLUDE_DIR}
                     ${BTK_SOURCE_DIR}/Utilities/ParserCmdLine
                     ${BTK_MINIZIP_INCLUDE_DIR})
 
-QT4_WRAP_UI(Mokka_UI_H ${Mokka_UI})
-QT4_WRAP_CPP(Mokka_MOC ${Mokka_H})
-QT4_ADD_RESOURCES(Mokka_RCC ${Mokka_QRC})
+# AUTOUIC looks for the .ui files next to the sources (and in Tools/).
+SET(CMAKE_AUTOUIC_SEARCH_PATHS ${CMAKE_CURRENT_SOURCE_DIR} ${CMAKE_CURRENT_SOURCE_DIR}/Tools)
 
 IF(WIN32)
   FILE(WRITE "${CMAKE_CURRENT_BINARY_DIR}/Icon.rc" "IDI_ICON1 ICON DISCARDABLE \"Resources\\Mokka.ico\"")
@@ -174,14 +173,14 @@ IF(WIN32)
 ELSEIF(APPLE)
   SET(GUI MACOSX_BUNDLE)
   SET(MACOSX_BUNDLE_ICON_FILE "Mokka.icns")
-  SET(MACOSX_BUNDLE_INFO_STRING "${MOKKA_VERSION_STRING}, Copyright 2009-2013 Arnaud Barré.")
+  SET(MACOSX_BUNDLE_INFO_STRING "${MOKKA_VERSION_STRING}, Copyright 2009-2013 Arnaud Barré; macOS port 2026.")
   SET(MACOSX_BUNDLE_GUI_IDENTIFIER "org.btk.Mokka")
   SET(MACOSX_BUNDLE_BUNDLE_NAME "Mokka")
   SET(MACOSX_BUNDLE_EXECUTABLE_NAME "Mokka")
   SET(MACOSX_BUNDLE_SHORT_VERSION_STRING "${MOKKA_VERSION_STRING}")
   SET(MACOSX_BUNDLE_LONG_VERSION_STRING "Version ${MOKKA_VERSION_STRING}")
   SET(MACOSX_BUNDLE_BUNDLE_VERSION "1")
-  SET(MACOSX_BUNDLE_COPYRIGHT "© 2009-2013 Arnaud Barré")
+  SET(MACOSX_BUNDLE_COPYRIGHT "© 2009-2013 Arnaud Barré; macOS port 2026")
   SET(MOKKA_ICON "${CMAKE_CURRENT_SOURCE_DIR}/Resources/${MACOSX_BUNDLE_ICON_FILE}")
   SET_SOURCE_FILES_PROPERTIES("${MOKKA_ICON}" PROPERTIES MACOSX_PACKAGE_LOCATION Resources)
   
@@ -195,8 +194,14 @@ ELSEIF(APPLE)
   ENDFUNCTION(MakeOSXBundleApp)
 ENDIF(WIN32)
 
-ADD_EXECUTABLE(Mokka ${GUI} ${MOKKA_ICON} ${Mokka_UI_H} ${Mokka_MOC} ${Mokka_RCC} ${Mokka_CPP})
-TARGET_LINK_LIBRARIES(Mokka BTKCommon BTKIO BTKBasicFilters BTKVTK QVTK vtkCharts ${QT_LIBRARIES})
+ADD_EXECUTABLE(Mokka ${GUI} ${MOKKA_ICON} ${Mokka_UI} ${Mokka_H} ${Mokka_QRC} ${Mokka_CPP})
+TARGET_LINK_LIBRARIES(Mokka BTKCommon BTKIO BTKBasicFilters BTKVTK ${VTK_LIBRARIES}
+                      Qt6::Widgets Qt6::Network Qt6::Multimedia Qt6::MultimediaWidgets Qt6::OpenGLWidgets Qt6::Core5Compat)
+# VTK 9: register the object factories (OpenGL2 rendering, FreeType, ...).
+VTK_MODULE_AUTOINIT(TARGETS Mokka MODULES ${VTK_LIBRARIES})
+IF(APPLE)
+  TARGET_LINK_LIBRARIES(Mokka "-framework Cocoa")
+ENDIF()
 
 SET(MOKKA_HELP_DIR "${BTK_EXECUTABLE_PATH}/MokkaHelp")
 IF(WIN32)
@@ -207,16 +212,15 @@ ELSEIF(APPLE)
   SET(MOKKA_HELP_DIR "${BTK_EXECUTABLE_PATH}/Mokka.app/Contents/Resources/MokkaHelp")
 ENDIF(WIN32)
 
-ADD_CUSTOM_COMMAND(TARGET Mokka PRE_LINK
-                   COMMAND ${CMAKE_COMMAND} -E copy_directory "${BTK_BINARY_DIR}/Documentation/MokkaHelp" "${MOKKA_HELP_DIR}")
+IF(EXISTS "${BTK_BINARY_DIR}/Documentation/MokkaHelp")
+  ADD_CUSTOM_COMMAND(TARGET Mokka PRE_LINK
+                     COMMAND ${CMAKE_COMMAND} -E copy_directory "${BTK_BINARY_DIR}/Documentation/MokkaHelp" "${MOKKA_HELP_DIR}")
+ENDIF()
 
 # Installation
 IF(NOT BTK_INSTALL_NO_RUNTIME)
-  IF(APPLE) # MacOS
-    MakeOSXBundleApp(Mokka ${EXECUTABLE_OUTPUT_PATH} "/Applications")
-    SET(CMAKE_INSTALL_PREFIX "/Applications")
-    INCLUDE(DeployQt4)
-    INSTALL_QT4_EXECUTABLE("Mokka.app" "phonon_qt7")    
+  IF(APPLE) # MacOS: the bundle is made self-contained with macdeployqt (see Packaging/macOS).
+    INSTALL(TARGETS Mokka BUNDLE DESTINATION . COMPONENT RuntimeLibraries)
   ELSE(APPLE)
     INSTALL(TARGETS Mokka RUNTIME DESTINATION ${BTK_INSTALL_BIN_DIR_CM24} COMPONENT RuntimeLibraries)
     IF(WIN32) # Windows

@@ -38,14 +38,17 @@
 #include "UserDefined.h"
 #include "LoggerMessage.h"
 
+#include <QTreeWidget>
 #include <QTreeWidgetItem>
 #include <QPainter>
 #include <QPaintEvent>
 #include <QMessageBox>
-#include <QVBoxLayout>
 #include <QApplication>
-#include <QDir>
-#include <QStackedLayout>
+#include <QMimeData>
+#include <QDragEnterEvent>
+#include <QUrl>
+#include <QVideoSink>
+#include <QVideoFrame>
 
 VideoWidget::VideoWidget(QWidget* parent)
 : QWidget(parent), mp_CurrentFrameFunctor()
@@ -54,81 +57,38 @@ VideoWidget::VideoWidget(QWidget* parent)
   this->mp_Acquisition = 0;
   this->mp_Delays = 0;
   this->m_VideoId = -1;
-  this->mp_MediaObject = new Phonon::MediaObject(this);
-  this->mp_Video = new Phonon::VideoWidget(this);
-  this->mp_Overlay = new VideoOverlayWidget(this);
-#ifdef Q_OS_WIN
-  this->m_PlaybackStarted = false;
-  this->m_PlaybackFrameCounter = 0;
-#endif
+  this->m_VideoVisible = false;
+  this->mp_Player = new QMediaPlayer(this);
+  this->mp_Sink = new QVideoSink(this);
+  this->mp_Player->setVideoSink(this->mp_Sink);
   // Drag and drop
   this->setAcceptDrops(true);
   
   // UI
   // - Background color
   QPalette p(this->palette());
-  p.setColor(QPalette::Background, Qt::black);
+  p.setColor(QPalette::Window, Qt::black);
   this->setAutoFillBackground(true);
   this->setPalette(p);
-  // - Layout
-  QStackedLayout* videoStack = new QStackedLayout;
-  videoStack->addWidget(this->mp_Video);
-  videoStack->addWidget(this->mp_Overlay);
-  videoStack->setStackingMode(QStackedLayout::StackAll);
-  QVBoxLayout* layout = new QVBoxLayout;
-  layout->setContentsMargins(0,0,0,0);
-  layout->addLayout(videoStack);
-  this->setLayout(layout);
-  this->setVideoVisible(false);
   
-  // Connect the media nodes
-  Phonon::createPath(this->mp_MediaObject, this->mp_Video);
-
-  connect(this->mp_MediaObject, SIGNAL(stateChanged(Phonon::State, Phonon::State)), this, SLOT(checkMediaStatus(Phonon::State, Phonon::State)));
+  connect(this->mp_Player, &QMediaPlayer::mediaStatusChanged, this, &VideoWidget::checkMediaStatus);
+  connect(this->mp_Player, &QMediaPlayer::errorOccurred, this, &VideoWidget::displayError);
+  connect(this->mp_Sink, &QVideoSink::videoFrameChanged, this, &VideoWidget::updateFrame);
 };
 
 void VideoWidget::start()
-{
-#ifdef Q_OS_WIN
-  this->m_PlaybackStarted = true;
-  this->m_PlaybackFrameCounter = 0;
-#endif
-};
+{};
 
 void VideoWidget::stop()
-{
-#ifdef Q_OS_WIN
-  this->mp_MediaObject->pause();
-  this->m_PlaybackStarted = false;
-  this->render();
-#endif
-};
+{};
 
 void VideoWidget::render()
 {
-  if (this->mp_Video->isVisible())
+  if (this->m_VideoVisible && (this->mp_Acquisition != 0) && (this->mp_Delays != 0) && this->mp_CurrentFrameFunctor)
   {
     qint64 pos = static_cast<qint64>(static_cast<double>((*this->mp_CurrentFrameFunctor)() - 1) / this->mp_Acquisition->pointFrequency() * 1000.0) - this->mp_Delays->operator[](this->m_VideoId);
     if (pos >= 0)
-    {
-#ifdef Q_OS_WIN
-      if (QSysInfo::windowsVersion() < QSysInfo::WV_WINDOWS7)
-      {
-        this->mp_MediaObject->play();
-        this->mp_MediaObject->seek(pos);
-        // Because some videos are not able to start correctly the frame by frame rendering and are like frozen
-        if (!this->m_PlaybackStarted || (this->m_PlaybackFrameCounter > 3))
-          this->mp_MediaObject->pause();
-        ++this->m_PlaybackFrameCounter;
-      }
-      else
-      {
-        this->mp_MediaObject->seek(pos);
-      }
-#else
-      this->mp_MediaObject->seek(pos);
-#endif
-    }
+      this->mp_Player->setPosition(pos); // The player is paused: the sink receives the frame at this position.
   }
 };
 
@@ -136,8 +96,8 @@ void VideoWidget::show(bool s)
 {
   if (!s) // Hidden
   {
-    if (this->mp_MediaObject->currentSource().type() != Phonon::MediaSource::Empty)
-      this->mp_MediaObject->clear();
+    if (this->hasMedia())
+      this->clearMedia();
     this->setVideoVisible(false);
   }
 };
@@ -173,7 +133,7 @@ void VideoWidget::dragEnterEvent(QDragEnterEvent* event)
 
 void VideoWidget::dragLeaveEvent(QDragLeaveEvent* event)
 {
-  if (this->mp_MediaObject->currentSource().type() != Phonon::MediaSource::Empty)
+  if (this->hasMedia())
     this->setVideoVisible(true);
   this->QWidget::dragLeaveEvent(event);
 }
@@ -183,10 +143,12 @@ void VideoWidget::dropEvent(QDropEvent* event)
   event->setDropAction(Qt::IgnoreAction); // Only to know which Video IDs were dropped.
   event->accept();
   QTreeWidget* treeWidget = qobject_cast<QTreeWidget*>(event->source());
+  if ((treeWidget == 0) || treeWidget->selectedItems().isEmpty())
+    return;
   QTreeWidgetItem* video = treeWidget->selectedItems().at(0);
   int id = video->data(0,VideoId).toInt();
   QString videoFilePath = this->mp_Acquisition->videoPath(id) + "/" + this->mp_Acquisition->videoFilename(id);
-  if (this->mp_MediaObject->currentSource().fileName().compare(videoFilePath) == 0) // same file?
+  if (this->hasMedia() && (this->mp_Player->source().toLocalFile().compare(videoFilePath) == 0)) // same file?
     this->setVideoVisible(true);
   else if (this->mp_Acquisition->videoPath(id).isEmpty())
   {
@@ -202,10 +164,10 @@ void VideoWidget::dropEvent(QDropEvent* event)
   else
   {
     LOG_INFO("Loading video from file: " + this->mp_Acquisition->videoFilename(id));
-    this->mp_MediaObject->clear(); // Reset the internal state of the player
-    this->m_VideoId = id; // Must be set before the loading of the video (at least under MacOS X as the reading is asynchronous (multithreaded?) and the rendering is done when calling the method Phonon::MediaObject::setCurrentSource())
+    this->clearMedia(); // Reset the internal state of the player
+    this->m_VideoId = id; // Must be set before the loading of the video (the loading is asynchronous).
     QApplication::setOverrideCursor(Qt::WaitCursor);
-    this->mp_MediaObject->setCurrentSource(videoFilePath);
+    this->mp_Player->setSource(QUrl::fromLocalFile(videoFilePath));
     QApplication::restoreOverrideCursor();
   }
   this->QWidget::dropEvent(event);
@@ -213,18 +175,18 @@ void VideoWidget::dropEvent(QDropEvent* event)
 
 void VideoWidget::paintEvent(QPaintEvent* event)
 {
-  if (!this->mp_Video->isVisible())
+  QPainter painter(this);
+  if (!this->m_VideoVisible)
   {
     // Title
     QString str = "Drop video";
-    QPainter painter(this);
     painter.setRenderHint(QPainter::Antialiasing);
     painter.setPen(Qt::lightGray);
     QFont f = this->font();
     f.setPointSize(32);
     painter.setFont(f);
     QRect rect = painter.fontMetrics().boundingRect(str);
-    QPoint center = this->geometry().center();
+    QPoint center = this->rect().center();
     painter.drawText(center - rect.center() - QPoint(0, rect.height()/2), str);
     // informative text
     str = "from acquisition explorer";
@@ -238,62 +200,67 @@ void VideoWidget::paintEvent(QPaintEvent* event)
     side = qMax(side, rect.width() + 30.0); // 15 px on each side
     painter.drawRoundedRect(QRectF(center - QPointF(side, side) / 2.0, QSizeF(side, side)), 25.0, 25.0);
   }
-  else
-    this->QWidget::paintEvent(event);
+  else if (!this->m_Frame.isNull())
+  {
+    // Keep the aspect ratio of the video and center it.
+    painter.setRenderHint(QPainter::SmoothPixmapTransform);
+    QSize s = this->m_Frame.size().scaled(this->size(), Qt::KeepAspectRatio);
+    QRect target(QPoint((this->width() - s.width()) / 2, (this->height() - s.height()) / 2), s);
+    painter.drawImage(target, this->m_Frame);
+  }
+  Q_UNUSED(event);
 };
 
 void VideoWidget::setVideoVisible(bool v)
 {
-  this->mp_Video->setVisible(v);
-  this->mp_Overlay->setVisible(v);
+  this->m_VideoVisible = v;
+  this->update();
 };
 
-void VideoWidget::checkMediaStatus(Phonon::State newState, Phonon::State oldState)
+bool VideoWidget::hasMedia() const
 {
-  switch(newState)
+  return !this->mp_Player->source().isEmpty();
+};
+
+void VideoWidget::clearMedia()
+{
+  this->mp_Player->stop();
+  this->mp_Player->setSource(QUrl());
+  this->m_Frame = QImage();
+};
+
+void VideoWidget::updateFrame(const QVideoFrame& frame)
+{
+  if (!frame.isValid())
+    return;
+  this->m_Frame = frame.toImage();
+  if (this->m_VideoVisible)
+    this->update();
+};
+
+void VideoWidget::checkMediaStatus(QMediaPlayer::MediaStatus status)
+{
+  if ((status == QMediaPlayer::LoadedMedia) && this->hasMedia())
   {
-  case Phonon::StoppedState:
-    if ((oldState == Phonon::LoadingState) && (this->mp_MediaObject->currentSource().type() != Phonon::MediaSource::Empty))
-    {
-      this->setVideoVisible(true);
-#ifdef Q_OS_WIN
-      if (QSysInfo::windowsVersion() >= QSysInfo::WV_WINDOWS7)
-        this->mp_MediaObject->pause();
-#else
-      this->mp_MediaObject->play(); // At least under MacOS X, give the seek capability (otherwise, the video stays freezed).
-      this->mp_MediaObject->pause();
-#endif
-      this->render();
-    }
-    break;
-  case Phonon::ErrorState:
-    {
-    if (this->mp_MediaObject->currentSource().type() != Phonon::MediaSource::Empty)
-    {
-      QMessageBox error(QMessageBox::Warning, "Video player", "Error when loading the video.", QMessageBox::Ok , this);
-#ifdef Q_OS_MAC
-      error.setWindowFlags(Qt::Sheet);
-      error.setWindowModality(Qt::WindowModal);
-#endif
-      LOG_ERROR("Error when loading the video file: Have you the right video codec installed?");
-      error.setInformativeText("<nobr>Have you the right video codec installed?</nobr>");
-      error.exec();
-      this->m_VideoId = -1;
-      this->mp_MediaObject->clear(); // Reset the player
-      this->setVideoVisible(false);
-      this->update();
-      }
-    }
-    break;
-  default:
-    break;
+    this->setVideoVisible(true);
+    this->mp_Player->pause(); // The player is driven frame by frame by Mokka.
+    this->render();
   }
 };
 
-// ----------------------------------------------------------------------------
-
-VideoOverlayWidget::VideoOverlayWidget(QWidget* parent)
-: QWidget(parent)
+void VideoWidget::displayError(QMediaPlayer::Error error, const QString& errorString)
 {
-  this->setAttribute(Qt::WA_NoSystemBackground);
+  if ((error == QMediaPlayer::NoError) || !this->hasMedia())
+    return;
+  QMessageBox msg(QMessageBox::Warning, "Video player", "Error when loading the video.", QMessageBox::Ok , this);
+#ifdef Q_OS_MAC
+  msg.setWindowFlags(Qt::Sheet);
+  msg.setWindowModality(Qt::WindowModal);
+#endif
+  LOG_ERROR("Error when loading the video file: " + errorString);
+  msg.setInformativeText("<nobr>" + errorString.toHtmlEscaped() + "</nobr>");
+  msg.exec();
+  this->m_VideoId = -1;
+  this->clearMedia(); // Reset the player
+  this->setVideoVisible(false);
 };

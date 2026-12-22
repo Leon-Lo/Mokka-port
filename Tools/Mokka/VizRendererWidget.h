@@ -33,53 +33,30 @@
  * POSSIBILITY OF SUCH DAMAGE.
  */
 
+
 #ifndef VizRendererWidget_h
 #define VizRendererWidget_h
 
 // To resolve some issues with the min/max function and Windows.
-#define NOMINMAX
-
-//#define MOKKA_USE_QVTKWIDGET2
-
-#ifdef MOKKA_USE_QVTKWIDGET2
-  #include <QVTKWidget2.h>
-  #include <vtkGenericOpenGLRenderWindow.h>
-  #include <vtkRenderWindowInteractor.h>
-  typedef QVTKWidget2 QVTKWidgetX;
-  typedef vtkGenericOpenGLRenderWindow VizRendererWindow;
-#else 
-  #include <QVTKWidget.h>
-  
-  #include <vtkRenderWindow.h>
-  typedef QVTKWidget QVTKWidgetX;
-  typedef vtkRenderWindow VizRendererWindow;
+#ifndef NOMINMAX
+  #define NOMINMAX
 #endif
 
-#ifdef MOKKA_USE_QVTKWIDGET2
-  class VizRendererWidget : public QVTKWidgetX
-  {
-  public:
-    VizRendererWidget(QWidget* parent = NULL, const QGLWidget* shareWidget=0, Qt::WindowFlags f = 0);
-    VizRendererWidget(QGLContext* ctx, QWidget* parent = NULL, const QGLWidget* shareWidget=0, Qt::WindowFlags f = 0);
-    VizRendererWidget(const QGLFormat& fmt, QWidget* parent = NULL, const QGLWidget* shareWidget=0, Qt::WindowFlags f = 0);
-  #if ((VTK_MAJOR_VERSION == 5) && (VTK_MINOR_VERSION <= 8))
-  /* This is to fix the bugs between VTK 5.8 and VTK 5.10 for the class QVTKWidget2 */
-    virtual void SetRenderWindow(vtkGenericOpenGLRenderWindow* w);  
-  protected:
-    virtual bool focusNextPrevChild(bool );
-  #endif
-  };
-#else
-  class VizRendererWidget : public QVTKWidgetX
-  {
-  public:
-    VizRendererWidget(QWidget* parent = NULL, void* onlyforCompatibility=0, Qt::WindowFlags f = 0);
-  /* This is to Fix QVTKWidget problem on Windows with Aero off. */
-  protected:
-    #if defined(Q_WS_WIN)
-      bool winEvent(MSG* msg, long* result);
-    #endif
-  };
-#endif
+// VTK 9: QVTKWidget is replaced by QVTKOpenGLNativeWidget.
+// The methods GetRenderWindow() and SetRenderWindow() keep the old API.
+#include <QVTKOpenGLNativeWidget.h>
+#include <vtkGenericOpenGLRenderWindow.h>
+#include <vtkRenderWindowInteractor.h>
+
+typedef vtkGenericOpenGLRenderWindow VizRendererWindow;
+
+class VizRendererWidget : public QVTKOpenGLNativeWidget
+{
+public:
+  VizRendererWidget(QWidget* parent = nullptr, void* onlyforCompatibility = nullptr, Qt::WindowFlags f = Qt::WindowFlags());
+  vtkRenderWindow* GetRenderWindow() {return this->renderWindow();};
+  vtkRenderWindowInteractor* GetInteractor() {return this->interactor();};
+  void SetRenderWindow(vtkGenericOpenGLRenderWindow* w) {this->setRenderWindow(w);};
+};
 
 #endif // VizRendererWidget_h

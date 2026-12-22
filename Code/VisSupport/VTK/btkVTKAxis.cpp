@@ -51,7 +51,7 @@
   #include <vtkAxisExtended.h>
 #endif
 
-#include <vtksys/ios/sstream>
+#include <sstream>
 
 namespace btk
 {
@@ -357,7 +357,7 @@ namespace btk
     // Draw this axis
     painter->DrawLine(this->Point1[0], this->Point1[1], this->Point2[0], this->Point2[1]);
     
-    if (this->m_TitleVisible && this->Title && !this->Title.empty())
+    if (this->m_TitleVisible && !this->Title.empty())
     {
       int x = 0;
       int y = 0;
@@ -787,13 +787,13 @@ namespace btk
   
   void VTKAxis::StringifyTickValue(double value)
   {
-    vtksys_ios::ostringstream ostr;
+    std::ostringstream ostr;
     ostr.imbue(std::locale::classic());
     ostr.precision(4); // FIXME: Find a better way to limit the possible overlap due to the use of the ticks' scale
     if (this->Notation > 0)
       ostr.precision(this->Precision);
     if (this->Notation == 1)
-      ostr.setf(vtksys_ios::ios::scientific, vtksys_ios::ios::floatfield);
+      ostr.setf(std::ios::scientific, std::ios::floatfield);
     else if (this->Notation == 2)
       ostr.setf(ios::fixed, ios::floatfield);
     ostr << value;

@@ -156,7 +156,7 @@ namespace btk
               s->Scale(actor->GetScale());
               frustum->SetTransform(s);
               extractGeometry->SetImplicitFunction(frustum);
-              extractGeometry->SetInput(mapper->GetInput());
+              extractGeometry->SetInputData(mapper->GetInput());
               extractGeometry->Update();
               vtkPolyData* selection = extractGeometry->GetOutput();
               vtkIdTypeArray* inputPointIds = vtkIdTypeArray::SafeDownCast(selection->GetPointData()->GetArray("MarkersIds"));
@@ -164,7 +164,7 @@ namespace btk
               { 
                 selection->GetPolys()->InitTraversal();
                 vtkIdType numIds;
-                vtkIdType* ptIds;
+                const vtkIdType* ptIds;
                 vtkIdList* selectionIds = vtkIdList::New();
                 while (selection->GetPolys()->GetNextCell(numIds, ptIds))
                   selectionIds->InsertUniqueId(inputPointIds->GetTuple1(ptIds[0]));

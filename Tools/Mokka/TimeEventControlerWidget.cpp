@@ -38,6 +38,7 @@
 #include "NewEventDialog.h"
 
 #include <QMenu>
+#include <QActionGroup>
 #include <QKeyEvent>
 
 #define Mokka_UnzoomRegionOfInterest_Text "Unzoom Frames of Interest"
@@ -71,7 +72,7 @@ TimeEventControlerWidget::TimeEventControlerWidget(QWidget* parent)
   this->actionZoomUnzoomRegionOfInterest->setEnabled(false);
   this->setEnabledInsertEventActions(false);
   // Shortcuts
-  this->actionEditSelectedEvents->setShortcut(QKeySequence(Qt::ControlModifier + Qt::Key_E));
+  this->actionEditSelectedEvents->setShortcut(QKeySequence(Qt::ControlModifier | Qt::Key_E));
   this->actionRemoveSelectedEvents->setShortcut(QKeySequence::Delete);
   this->actionNextEvent->setShortcut(QKeySequence::MoveToNextWord);
   this->actionPreviousEvent->setShortcut(QKeySequence::MoveToPreviousWord);
@@ -293,7 +294,8 @@ bool TimeEventControlerWidget::eventItemData(int index, int& typeId, int& frame,
     return false;
   typeId = evt->iconId;
   frame = this->timeEventBar->m_EventItems[index].ptr->frame;
-  this->timeEventBar->m_EventItems[index].color.getRgbF(&rgb[0], &rgb[1], &rgb[2]);
+  const QColor& c = this->timeEventBar->m_EventItems[index].color;
+  rgb[0] = c.redF(); rgb[1] = c.greenF(); rgb[2] = c.blueF();
   side = this->timeEventBar->m_EventItems[index].contextId;
   return true;
 };

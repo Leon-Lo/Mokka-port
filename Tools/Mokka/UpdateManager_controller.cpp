@@ -34,6 +34,7 @@
  */
  
 #include "UpdateManager_p.h"
+#include <QOperatingSystemVersion>
 #include "btk_ioapi_qiodevice.h"
 #include "btkConfigure.h" // HAVE_64_BIT
 
@@ -202,20 +203,14 @@ void UpdateController::parseFeedItem(QXmlStreamReader& xmlReader, const QString&
             QString arch = xmlReader.attributes().value("arch").toString();
             int osRequired = 9999;
 #if defined(Q_OS_MAC)
-            const int osVersion = static_cast<int>(QSysInfo::MacintoshVersion);
+            // Qt 6: QSysInfo::MacintoshVersion was removed. Compare major*100+minor.
+            const QOperatingSystemVersion curOS = QOperatingSystemVersion::current();
+            const int osVersion = curOS.majorVersion() * 100 + curOS.minorVersion();
             if (os.compare("mac") == 0)
             {
-              if (minver.compare("10.5", Qt::CaseInsensitive) == 0)
-                osRequired = static_cast<int>(QSysInfo::MV_10_5);
-              else if (minver.compare("10.6", Qt::CaseInsensitive) == 0)
-                osRequired = static_cast<int>(QSysInfo::MV_10_6);
-  #if QT_VERSION >= 0x040800
-              else if (minver.compare("10.7", Qt::CaseInsensitive) == 0)
-                osRequired = static_cast<int>(QSysInfo::MV_10_7);
-  #elif QT_VERSION >= 0x040803
-              else if (minver.compare("10.8", Qt::CaseInsensitive) == 0)
-                osRequired = static_cast<int>(QSysInfo::MV_10_8);
-  #endif
+              const QStringList v = minver.split('.');
+              if (v.size() >= 2)
+                osRequired = v[0].toInt() * 100 + v[1].toInt();
 #elif defined(Q_OS_WIN)
             const int osVersion = static_cast<int>(QSysInfo::WindowsVersion);
             if (os.compare("win") == 0)

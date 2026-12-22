@@ -58,7 +58,7 @@ public:
   static QStandardItemModel* model();
   static void redirectCout(const QString& id = LOGGER_EXTERNAL_MESSAGE_ID);
   static void redirectCerr(const QString& id = LOGGER_EXTERNAL_MESSAGE_ID);
-  static void messageHandler(QtMsgType type, const char* msg);
+  static void messageHandler(QtMsgType type, const QMessageLogContext& context, const QString& msg);
   
   static const QIcon& infoIcon();
   static const QIcon& warningIcon();
@@ -166,14 +166,14 @@ private:
 class LoggerCoutToDebug : public LoggerStreambuf
 {
 public:
-  LoggerCoutToDebug(const QString& id) : LoggerStreambuf(&qDebug, id)
+  LoggerCoutToDebug(const QString& id) : LoggerStreambuf(&mokkaLogDebug, id)
   {};
 };
 
 class LoggerCerrToWarn : public LoggerStreambuf
 {
 public:
-  LoggerCerrToWarn(const QString& id) : LoggerStreambuf(&qWarning, id)
+  LoggerCerrToWarn(const QString& id) : LoggerStreambuf(&mokkaLogWarning, id)
   {};
 };
 

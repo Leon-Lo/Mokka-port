@@ -34,6 +34,8 @@
  */
  
 #include "Preferences_mac.h"
+
+#import <Cocoa/Cocoa.h>
 #include "ChartCycleSettingsManager.h"
 #include "ChartCycleSettingDialog.h"
 
@@ -442,7 +444,7 @@ void Preferences::setVisible(bool visible)
   }
   this->QWidget::setVisible(visible);
   // Cocoa code
-  OSWindowRef window = qt_mac_window_for(this);
+  NSWindow* window = [reinterpret_cast<NSView*>(this->winId()) window];
   [[window standardWindowButton:NSWindowZoomButton] setEnabled:NO];
   [window setShowsToolbarButton:NO];
   [window setShowsResizeIndicator:NO];

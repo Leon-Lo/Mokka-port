@@ -40,6 +40,24 @@
 #define LOGGER_EXTERNAL_MESSAGE_ID "b5t5k5"
 
 #include <QString>
+#include <QtGlobal>
+#include <cstdarg>
+
+// Qt 6: qDebug(), qWarning() and qCritical() are macros, so it is not possible to take their address.
+// These functions have the old signature and send the message to the Qt message handler.
+#define MOKKA_DEFINE_LOG_FUNCTION(name, method) \
+  inline void name(const char* format, ...) \
+  { \
+    va_list ap; \
+    va_start(ap, format); \
+    QString str = QString::vasprintf(format, ap); \
+    va_end(ap); \
+    QMessageLogger().method("%s", qUtf8Printable(str)); \
+  }
+MOKKA_DEFINE_LOG_FUNCTION(mokkaLogDebug, debug)
+MOKKA_DEFINE_LOG_FUNCTION(mokkaLogWarning, warning)
+MOKKA_DEFINE_LOG_FUNCTION(mokkaLogCritical, critical)
+#undef MOKKA_DEFINE_LOG_FUNCTION
 
 inline void sengLogMessage(void (*sender)(const char * str, ...), const QString& msg)
 {
@@ -52,12 +70,12 @@ inline void sengLogMessage(void (*sender)(const char * str, ...), const char* ms
 };
 
 #define LOG_INFO(msg) \
-  sengLogMessage(&qDebug, msg)
+  sengLogMessage(&mokkaLogDebug, msg)
  
 #define LOG_WARNING(msg) \
-  sengLogMessage(&qWarning, msg)
+  sengLogMessage(&mokkaLogWarning, msg)
   
 #define LOG_ERROR(msg) \
-  sengLogMessage(&qCritical, msg)
+  sengLogMessage(&mokkaLogCritical, msg)
 
 #endif // LoggerMessage_h

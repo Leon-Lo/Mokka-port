@@ -413,7 +413,7 @@ namespace btk
           for (int i = this->m_LastCachedFrame+1 ; i <= t ; ++i)
           {
             vtkCellArray* GRFs = vtkCellArray::SafeDownCast(this->mp_GRFsComponents->operator[](i));
-            vtkIdType* pts = 0;
+            const vtkIdType* pts = 0;
             vtkIdType npts = 0;
             for (GRFs->InitTraversal() ; GRFs->GetNextCell(npts,pts) ; )
             {
@@ -440,7 +440,7 @@ namespace btk
         if (this->mp_GRFsPathActivated->GetValue(i) == 0)
           continue;
         vtkIdType npts;
-        vtkIdType* pts;
+        const vtkIdType* pts;
         this->mp_GRFsPathIds->operator[](i)->InitTraversal();
         while (this->mp_GRFsPathIds->operator[](i)->GetNextCell(npts, pts))
           trajectoryIds->InsertNextCell(npts, pts);

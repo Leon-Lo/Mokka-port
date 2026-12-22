@@ -31,22 +31,28 @@
  * LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN
  * ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
  * POSSIBILITY OF SUCH DAMAGE.
- */ 
+ */
+
 
 #ifndef VideoWidget_h
 #define VideoWidget_h
 
 #include "TimeEventFunctors.h"
 
-#include <Phonon/VideoWidget>
-#include <Phonon/MediaObject>
+#include <QWidget>
+#include <QImage>
+#include <QMap>
+#include <QMediaPlayer>
 
 class Acquisition;
+class QVideoSink;
+class QVideoFrame;
 
 typedef QMap<int, qint64> VideoDelays;
 
-class VideoOverlayWidget;
-
+// macOS port: Phonon is replaced by Qt Multimedia.
+// The player sends its frames to a QVideoSink and this widget paints them.
+// Because of this, no overlay widget is necessary for drag and drop.
 class VideoWidget : public QWidget
 {
   Q_OBJECT
@@ -75,31 +81,22 @@ protected:
   void paintEvent(QPaintEvent* event);
   
 private slots:
-  void checkMediaStatus(Phonon::State newState, Phonon::State oldState);
+  void checkMediaStatus(QMediaPlayer::MediaStatus status);
+  void displayError(QMediaPlayer::Error error, const QString& errorString);
+  void updateFrame(const QVideoFrame& frame);
   
 private:
   void setVideoVisible(bool v);
+  bool hasMedia() const;
+  void clearMedia();
   
   Acquisition* mp_Acquisition;
   VideoDelays* mp_Delays;
   int m_VideoId;
-  Phonon::MediaObject* mp_MediaObject;
-  Phonon::VideoWidget* mp_Video;
-  VideoOverlayWidget* mp_Overlay;
+  QMediaPlayer* mp_Player;
+  QVideoSink* mp_Sink;
+  QImage m_Frame;
+  bool m_VideoVisible;
   btk::VTKCurrentFrameFunctor::Pointer mp_CurrentFrameFunctor;
-#ifdef Q_OS_WIN
-  bool m_PlaybackStarted;
-  int m_PlaybackFrameCounter;
-#endif
-};
-
-// Required to be able to drag and drop over the Phonon::VideoWidget widget
-class VideoOverlayWidget : public QWidget
-{
-  Q_OBJECT
-
-public:
-  VideoOverlayWidget(QWidget* parent = 0);
-  // ~VideoOverlayWidget(); // Implicit.
 };
 #endif // VideoWidget_h

@@ -64,7 +64,7 @@
 #include <QTreeWidget>
 #include <QToolTip>
 #include <QTimer>
-#include <QDesktopWidget>
+#include <QScreen>
 #include <QMessageBox>
 
 #ifdef Q_OS_WIN
@@ -839,7 +839,8 @@ void ChartWidget::toggleOptions(const QPoint& pos)
     }
 #endif
 
-    QRect screen = QApplication::desktop()->screenGeometry(pos);
+    QScreen* scr = QGuiApplication::screenAt(pos);
+    QRect screen = (scr != nullptr) ? scr->geometry() : QGuiApplication::primaryScreen()->geometry();
     int xPos = (pos.x() + this->mp_ChartOptions->width()/2) - (screen.x() + screen.width());
     this->mp_ChartOptions->shiftArrow = 0;
     if (xPos >= 0)
@@ -1093,7 +1094,7 @@ void AbstractChartData::appendPlotProperties(const QString& label, const QString
 
 int AbstractChartData::chartNumber() const
 {
-  return this->mp_ChartLayout->GetSize().Y();
+  return this->mp_ChartLayout->GetSize().GetY();
 };
 
 btk::VTKChartTimeSeries* AbstractChartData::chart(int i)
@@ -1142,7 +1143,7 @@ void AbstractChartData::generateColor(vtkSmartPointer<vtkColorSeries> colorGener
   {
     unsigned char rgb[3];
     this->chart(inc2)->GetPlot(inc)->GetPen()->GetColor(rgb);
-    if ((c.Red() == rgb[0]) && (c.Green() == rgb[1]) && (c.Blue() == rgb[2]))
+    if ((c.GetRed() == rgb[0]) && (c.GetGreen() == rgb[1]) && (c.GetBlue() == rgb[2]))
     {
       // Look if the color generator is wrapping around the range of color.
       // If yes, then stop to look for a new, non-used color.
@@ -1317,7 +1318,7 @@ void AbstractChartData::adaptChartDisplay(const QString& titleX, double scaleX, 
           vtkTable* newInput = vtkTable::New();
           newInput->AddColumn((*this->mp_HorizontalAbscissa)[contextId]);
           newInput->AddColumn(oldInput->GetColumn(1));
-          plot->SetInput(newInput,0,1);
+          plot->SetInputData(newInput,0,1);
           plot->SetCyclesBoundaries((*this->mp_CyclesBoundaries)[contextId-1]);
           plot->SetCyclicDisplay(true);
           plot->Modified();
@@ -1348,7 +1349,7 @@ void AbstractChartData::adaptChartDisplay(const QString& titleX, double scaleX, 
           vtkTable* newInput = vtkTable::New();
           newInput->AddColumn((*this->mp_HorizontalAbscissa)[0]);
           newInput->AddColumn(oldInput->GetColumn(1));
-          plot->SetInput(newInput,0,1);
+          plot->SetInputData(newInput,0,1);
           plot->SetCyclicDisplay(false);
           newInput->Delete();
         }
@@ -1549,7 +1550,7 @@ void PointChartData::addPointPlot(int id, Acquisition* acq, vtkColorSeries* colo
   plot = btk::VTKPlotCycle::New();
   this->chart(0)->AddPlot(plot);
   plot->GetPen()->SetColorF(color);
-  plot->SetInput(tableX,0,1);
+  plot->SetInputData(tableX,0,1);
   plot->SetWidth(ChartWidget::DefaultLineWidth);
   if (horizontalDataIndex > 0)
   {
@@ -1562,7 +1563,7 @@ void PointChartData::addPointPlot(int id, Acquisition* acq, vtkColorSeries* colo
   plot = btk::VTKPlotCycle::New();
   this->chart(1)->AddPlot(plot);
   plot->GetPen()->SetColorF(color);
-  plot->SetInput(tableY,0,1);
+  plot->SetInputData(tableY,0,1);
   plot->SetWidth(ChartWidget::DefaultLineWidth);
   if (horizontalDataIndex > 0)
   {
@@ -1575,7 +1576,7 @@ void PointChartData::addPointPlot(int id, Acquisition* acq, vtkColorSeries* colo
   plot = btk::VTKPlotCycle::New();
   this->chart(2)->AddPlot(plot);
   plot->GetPen()->SetColorF(color);
-  plot->SetInput(tableZ,0,1);
+  plot->SetInputData(tableZ,0,1);
   plot->SetWidth(ChartWidget::DefaultLineWidth);
   if (horizontalDataIndex > 0)
   {
@@ -1702,7 +1703,7 @@ bool AnalogChartData::appendPlotFromDroppedItem(Acquisition* acq, vtkSmartPointe
     chart->AddPlot(plot);
   }
   plot->GetPen()->SetColorF(color);
-  plot->SetInput(table,0,1);
+  plot->SetInputData(table,0,1);
   plot->SetWidth(ChartWidget::DefaultLineWidth);
   if (horizontalIndex > 0)
   {
@@ -1926,6 +1927,8 @@ VTKChartWidget::VTKChartWidget(QWidget* parent, Qt::WindowFlags f)
   this->mp_CurrentChartData = 0;
   this->m_AlternateMouseEvent = false;
   this->setMouseTracking(false);
+  // The chart code uses widget (logical) pixels for the VTK 2D scene. Retina scaling would break the hit tests.
+  this->setEnableHiDPI(false);
 #if defined(Q_OS_WIN) && (QT_VERSION == 0x040803)
   // Drag and drop set manually for Qt 4.8.3 as it introduced a bug under Windows for the drag'n drop action.
   this->setAcceptDrops(true);
@@ -1956,21 +1959,21 @@ bool VTKChartWidget::event(QEvent* event)
     {
       btk::VTKAxis* axisX = static_cast<btk::VTKAxis*>(chart->GetAxis(vtkAxis::BOTTOM));
       btk::VTKAxis* axisY = static_cast<btk::VTKAxis*>(chart->GetAxis(vtkAxis::LEFT));
-      double coordX = plotIndex.Position.X() * axisX->GetTickScale();
+      double coordX = plotIndex.Position.GetX() * axisX->GetTickScale();
       double range = fabs(axisY->GetMaximum() - axisY->GetMinimum());
       QString valueStr;
-      if (plotIndex.Position.Y() == 0.0)
+      if (plotIndex.Position.GetY() == 0.0)
         valueStr = "0";
       else if (range > 100.0)
-        valueStr = QString::number(plotIndex.Position.Y(), 'f', 1);
+        valueStr = QString::number(plotIndex.Position.GetY(), 'f', 1);
       else if (range > 10.0)
-        valueStr = QString::number(plotIndex.Position.Y(), 'f', 2);
+        valueStr = QString::number(plotIndex.Position.GetY(), 'f', 2);
       else if (range > 1.0)
-        valueStr = QString::number(plotIndex.Position.Y(), 'f', 3);
+        valueStr = QString::number(plotIndex.Position.GetY(), 'f', 3);
       else if (range > 0.1)
-        valueStr = QString::number(plotIndex.Position.Y(), 'f', 4);
+        valueStr = QString::number(plotIndex.Position.GetY(), 'f', 4);
       else
-        valueStr = QString::number(plotIndex.Position.Y(), 'f', 5);
+        valueStr = QString::number(plotIndex.Position.GetY(), 'f', 5);
       QString str = "<nobr>" + QString::fromUtf8(chart->GetAxis(vtkAxis::BOTTOM)->GetTitle()) + ": " + QString::number(coordX) + "</nobr><br/><nobr>" + QString::fromUtf8(plotIndex.SeriesName) + ": " + valueStr + "</nobr>";
       QToolTip::showText(helpEvent->globalPos(), str);
       return true;
@@ -2161,6 +2164,7 @@ void VTKChartWidget::mouseMoveEvent(QMouseEvent* event)
 
 void VTKChartWidget::wheelEvent(QWheelEvent* event)
 {
+  const QPoint eventPos = event->position().toPoint();
   // Shunt the standard behavior of VTK is the Alt modifier is pressed
   // This is done here and not in the VTK classes as (at least with VTK 5.10 under MacOS 10.5 with a MBP),
   // the Alt modifier is not propagated. Morever, it will complexify the behavior 
@@ -2168,9 +2172,9 @@ void VTKChartWidget::wheelEvent(QWheelEvent* event)
   if ((this->mp_CurrentChartData != NULL) && (this->mp_CurrentChartData->chartNumber() > 1) && ((event->modifiers() & Qt::AltModifier) == Qt::AltModifier))
   {
     btk::VTKChartTimeSeries* chart = 0;
-    if ((chart = this->focusedPlotArea(event->pos())) == NULL)
+    if ((chart = this->focusedPlotArea(eventPos)) == NULL)
       return;
-    int screenPos[2] = {event->pos().x(), this->height() - event->pos().y() - 1};
+    int screenPos[2] = {eventPos.x(), this->height() - eventPos.y() - 1};
     float ratio[2] = {0};
     this->computeRatio(ratio, screenPos, chart);
     vtkContextMouseEvent mouse;
@@ -2188,14 +2192,14 @@ void VTKChartWidget::wheelEvent(QWheelEvent* event)
       mouse.SetPos(vtkVector2f(pos[0], pos[1]));
 #endif
       chart->SetZoomMode((event->modifiers() & Qt::ShiftModifier) == Qt::ShiftModifier ? btk::VTKChartTimeSeries::HORIZONTAL : btk::VTKChartTimeSeries::BOTH);
-      chart->MouseWheelEvent(mouse, (event->delta() > 0) ? 1 : -1); // Because default deltas used by VTK are (-1,1). The use of Qt values (-2,2) can break the zoom mode
+      chart->MouseWheelEvent(mouse, (event->angleDelta().y() > 0) ? 1 : -1); // Because default deltas used by VTK are (-1,1). The use of Qt values (-2,2) can break the zoom mode
     }
   }
   else
   {
     // FIX for VTK 5.8
 #if ((VTK_MAJOR_VERSION == 5) && (VTK_MINOR_VERSION <= 8))
-    btk::VTKChartTimeSeries* chart = this->focusedPlotArea(event->pos());
+    btk::VTKChartTimeSeries* chart = this->focusedPlotArea(eventPos);
     if (chart != 0)
       chart->SetZoomMode((event->modifiers() & Qt::ShiftModifier) == Qt::ShiftModifier ? btk::VTKChartTimeSeries::HORIZONTAL : btk::VTKChartTimeSeries::BOTH);
 #endif

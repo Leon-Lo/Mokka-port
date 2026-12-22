@@ -1,8 +1,21 @@
 # First release build with CMAKE 2.6.2.
 # The prior versions of CMAKE have not been tested
-CMAKE_MINIMUM_REQUIRED(VERSION 2.6.2)
+CMAKE_MINIMUM_REQUIRED(VERSION 3.16)
 # BTK: Biomechanical ToolKit
-PROJECT(BTK)
+PROJECT(BTK C CXX)
+IF(APPLE)
+  ENABLE_LANGUAGE(OBJCXX)
+ENDIF()
+SET(CMAKE_CXX_STANDARD 17)
+SET(CMAKE_CXX_STANDARD_REQUIRED ON)
+# The bundled Eigen (3.0) and Open3DMotion use C++ features removed in C++17
+# (std::binder1st/2nd, 'register', dynamic exception specifications).
+# Qt 6 and VTK 9 need C++17, so keep the old features available.
+IF(CMAKE_CXX_COMPILER_ID MATCHES "Clang|GNU")
+  ADD_COMPILE_DEFINITIONS(_LIBCPP_ENABLE_CXX17_REMOVED_BINDERS _LIBCPP_ENABLE_CXX17_REMOVED_UNARY_BINARY_FUNCTION _LIBCPP_ENABLE_CXX17_REMOVED_AUTO_PTR
+    EIGEN_DONT_VECTORIZE) # The NEON code of Eigen 3.0 is for 32-bit ARM only.
+  ADD_COMPILE_OPTIONS($<$<COMPILE_LANGUAGE:CXX,OBJCXX>:-Wno-register> $<$<COMPILE_LANGUAGE:CXX,OBJCXX>:-Wno-dynamic-exception-spec> $<$<COMPILE_LANGUAGE:CXX,OBJCXX>:-Wno-deprecated-declarations>)
+ENDIF()
 
 # BTK version number.
 SET(BTK_VERSION_MAJOR 0)
@@ -68,20 +81,13 @@ IF(NOT BTK_USE_VISSUPPORT)
 ENDIF(NOT BTK_USE_VISSUPPORT)
 CMAKE_DEPENDENT_OPTION(BTK_USE_VTK "Build VTK support." OFF "BTK_USE_VISSUPPORT" OFF)
 IF(BTK_USE_VTK)
-  # Priorize VTK 6
-  FIND_PACKAGE(VTK 6.0 COMPONENTS vtkCommonCore vtkChartsCore vtkRenderingAnnotation vtkInteractionStyle NO_MODULE QUIET)
-  IF(NOT VTK_FOUND)
-    # Otherwise, let's try VTK 5.X
-    FIND_PACKAGE(VTK REQUIRED)
-    SET(VTK_MAJOR_REQUIRED_VERSION 5)
-    SET(VTK_MINOR_REQUIRED_VERSION 8)
-    IF((${VTK_MAJOR_VERSION} LESS ${VTK_MAJOR_REQUIRED_VERSION}) OR ((${VTK_MAJOR_VERSION} EQUAL ${VTK_MAJOR_REQUIRED_VERSION}) AND (${VTK_MINOR_VERSION} LESS ${VTK_MINOR_REQUIRED_VERSION})))
-        MESSAGE(FATAL_ERROR "VTK ${VTK_MAJOR_REQUIRED_VERSION}.${VTK_MINOR_REQUIRED_VERSION} or greater required")
-    ENDIF((${VTK_MAJOR_VERSION} LESS ${VTK_MAJOR_REQUIRED_VERSION}) OR ((${VTK_MAJOR_VERSION} EQUAL ${VTK_MAJOR_REQUIRED_VERSION}) AND (${VTK_MINOR_VERSION} LESS ${VTK_MINOR_REQUIRED_VERSION})))
-    IF((${VTK_MAJOR_VERSION} EQUAL 5) AND (${VTK_MINOR_VERSION} EQUAL 8))
-        MESSAGE(STATUS "WARNING: Even if the code works with VTK 5.8, small glitches are visible in charts (e.g. the first item plotted has for effect to initially display the boundaries in Mokka). It is advised to compile Mokka with VTK 5.10 or greater")
-    ENDIF((${VTK_MAJOR_VERSION} EQUAL 5) AND (${VTK_MINOR_VERSION} EQUAL 8))
-  ENDIF(NOT VTK_FOUND)
+  # macOS port: VTK 9 with Qt 6 support is required.
+  FIND_PACKAGE(VTK 9.0 REQUIRED COMPONENTS
+    CommonCore CommonDataModel CommonExecutionModel CommonColor
+    FiltersCore FiltersSources FiltersGeneral FiltersExtraction
+    ChartsCore ViewsContext2D RenderingCore RenderingOpenGL2 RenderingContext2D
+    RenderingContextOpenGL2 RenderingAnnotation RenderingFreeType RenderingLabel
+    InteractionStyle InteractionWidgets IOImage IOGeometry GUISupportQt)
 ELSE(BTK_USE_VTK)
   SET(BTK_VTKSUPPORT_NO_DOCUMENTATION ${BTK_SOURCE_DIR}/Code/VisSupport/VTK)
 ENDIF(BTK_USE_VTK)
@@ -170,9 +176,6 @@ IF(NOT BTK_NO_LIBRARY_VERSION)
 ENDIF(NOT BTK_NO_LIBRARY_VERSION)
 
 # Must be included after the setting of BUILD_SHARED_LIBS: strange behavior when VTK is used (Overwrite default include directories, etc.).
-IF(BTK_USE_VTK)
-  INCLUDE(${VTK_USE_FILE})
-ENDIF(BTK_USE_VTK)
 
 # ------------------------------------------------------------------------
 # INSTALLATION VARIABLES
@@ -406,12 +409,10 @@ ENDIF(NOT BTK_INSTALL_NO_DEVELOPMENT)
 CONFIGURE_FILE(${BTK_CMAKE_MODULE_PATH}/UseBTK.cmake.in
                ${BTK_BINARY_DIR}/UseBTK.cmake COPYONLY IMMEDIATE)
 
-# Save the compiler settings so another project can import them.
-INCLUDE(${CMAKE_ROOT}/Modules/CMakeExportBuildSettings.cmake)
-CMAKE_EXPORT_BUILD_SETTINGS(${BTK_BINARY_DIR}/BTKBuildSettings.cmake)
-
-# Save library dependencies.
-EXPORT_LIBRARY_DEPENDENCIES(${BTK_BINARY_DIR}/BTKLibraryDepends.cmake)
+# macOS port: CMAKE_EXPORT_BUILD_SETTINGS and EXPORT_LIBRARY_DEPENDENCIES were removed from CMake.
+# Write empty files, so the install rules below still work.
+FILE(WRITE ${BTK_BINARY_DIR}/BTKBuildSettings.cmake "# Not used.\n")
+FILE(WRITE ${BTK_BINARY_DIR}/BTKLibraryDepends.cmake "# Not used.\n")
 
 # Create the BTKConfig.cmake file containing the BTK configuration.
 INCLUDE (${BTK_CMAKE_MODULE_PATH}/btkGenerateBTKConfig.cmake)

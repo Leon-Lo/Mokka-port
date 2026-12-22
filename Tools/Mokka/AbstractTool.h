@@ -40,6 +40,7 @@
 
 #include <QObject>
 #include <QWidget>
+#include <QtWidgets> // Qt 6: the tools used classes included indirectly by Qt 4.
 
 #include "ToolsManager.h"
 #include "ToolsData.h"

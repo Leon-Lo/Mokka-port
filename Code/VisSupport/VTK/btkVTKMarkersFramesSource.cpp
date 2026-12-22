@@ -731,7 +731,7 @@ namespace btk
           if (this->mp_TrajectoryMarkers->GetValue(i))
           {
             vtkIdType npts;
-            vtkIdType* pts;
+            const vtkIdType* pts;
             this->mp_TrajectoryIds->operator[](i)->InitTraversal();
             while (this->mp_TrajectoryIds->operator[](i)->GetNextCell(npts, pts))
               trajectoryIds->InsertNextCell(npts, pts);

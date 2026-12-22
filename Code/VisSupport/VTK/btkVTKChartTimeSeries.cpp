@@ -62,7 +62,6 @@
   #include <vtkContextKeyEvent.h>
 #endif
 
-#include <vtkgl.h>
 
 #include <list>
 #include <limits>
@@ -540,7 +539,7 @@ namespace btk
       painter->DrawRect(this->m_ZoomBox.GetX(), this->m_ZoomBox.GetY(), this->m_ZoomBox.GetWidth(), this->m_ZoomBox.GetHeight());
     }
 
-    if (this->Title)
+    if (!this->Title.empty())
     {
       vtkPoints2D *rect = vtkPoints2D::New();
       rect->InsertNextPoint(this->Point1[0], this->Point2[1]);
@@ -739,7 +738,7 @@ namespace btk
         vtkPlot* plot = *it;
         if (plot && plot->GetVisible())
         {
-          int seriesIndex = plot->GetNearestPoint(position, tolerance, &plotPos);
+          int seriesIndex = plot->GetNearestPoint(position, tolerance, &plotPos, nullptr);
           if (seriesIndex >= 0)
           {
             plotIndex.SeriesName = plot->GetLabel();

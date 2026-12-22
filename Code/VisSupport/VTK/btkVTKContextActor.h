@@ -33,55 +33,17 @@
  * POSSIBILITY OF SUCH DAMAGE.
  */
 
+
 #ifndef __btkVTKContextActor_h
 #define __btkVTKContextActor_h
 
-#include "btkConfigure.h"
-
-// Only used by Doxygen... Should not be able to put this in the Doxygen configuration file?
-#ifdef FIX_DOXYGEN_VTK_MISSING_MACRO_DEFINITIONS
-  #define vtkGetObjectMacro(name,type) type* Get##name();
-#endif
-
-#include <vtkProp.h>
-
-class vtkContext2D;
-class vtkContextScene;
+// macOS port: the copy of vtkContextActor fixed a bug in VTK 5.8/5.10 (#13199).
+// VTK 9 has the fix. Use the VTK class.
+#include <vtkContextActor.h>
 
 namespace btk
 {
-  class VTKContextActor : public vtkProp
-  {
-  public:
-    vtkTypeMacro(VTKContextActor, vtkProp);
-    
-    BTK_VTK_EXPORT static VTKContextActor* New();
-    
-    BTK_VTK_EXPORT virtual ~VTKContextActor();
-    
-    BTK_VTK_EXPORT virtual int RenderOverlay(vtkViewport* viewport);
-    BTK_VTK_EXPORT virtual void SetContext(vtkContext2D* context);
-    vtkGetObjectMacro(Context, vtkContext2D);
-    vtkGetObjectMacro(Scene, vtkContextScene);
-    BTK_VTK_EXPORT virtual void SetScene(vtkContextScene* scene);
-    BTK_VTK_EXPORT virtual void ReleaseGraphicsResources(vtkWindow* window);
-    
-    BTK_VTK_EXPORT void PrintSelf(ostream& os, vtkIndent indent);
-    
-  protected:
-    BTK_VTK_EXPORT VTKContextActor();
-
-    BTK_VTK_EXPORT virtual void Initialize(vtkViewport* viewport);
-    
-    vtkContextScene* Scene;
-    vtkContext2D* Context;
-    bool Initialized;
-    
-  private:
-    VTKContextActor(const VTKContextActor& );  // Not implemented.
-    void operator=(const VTKContextActor& );  // Not implemented.
-  };
-}
-
+  typedef vtkContextActor VTKContextActor;
+};
 
 #endif // __btkVTKContextActor_h

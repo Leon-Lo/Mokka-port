@@ -44,13 +44,17 @@
 #include <QMap>
 #include <QColor>
 
+// Qt 6: QVector::toStdVector() was removed.
+template <typename T>
+inline std::vector<T> mokkaToStdVector(const QVector<T>& v) {return std::vector<T>(v.begin(), v.end());};
+
 typedef btk::TriangleMesh::VertexLink Pair;
 typedef btk::TriangleMesh::VertexFace Triad;
 
 struct Segment
 {
   Segment(const QString& l, const QString& d, const QColor& c, const QVector<int>& m, const QVector<Pair>& k, const QVector<Triad>& f, bool v = true, bool sv = false)
-  : label(l), description(d), color(c), markerIds(m), links(k), faces(f), mesh(btk::TriangleMesh::New(m.toStdVector(), k.toStdVector(), f.toStdVector()))
+  : label(l), description(d), color(c), markerIds(m), links(k), faces(f), mesh(btk::TriangleMesh::New(mokkaToStdVector(m), mokkaToStdVector(k), mokkaToStdVector(f)))
   {this->visible = v, this->surfaceVisible = sv; this->isNew = true;};
   Segment(const Segment& toCopy)
   : label(toCopy.label), description(toCopy.description), color(toCopy.color), markerIds(toCopy.markerIds), links(toCopy.links), faces(toCopy.faces), mesh(toCopy.mesh)

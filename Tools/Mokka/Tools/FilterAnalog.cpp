@@ -43,6 +43,8 @@
 
 #include <QDoubleSpinBox>
 #include <QComboBox>
+#include <QLabel>
+#include <QGridLayout>
 
 void FilterAnalog::RegisterTool(ToolsManager* manager)
 {

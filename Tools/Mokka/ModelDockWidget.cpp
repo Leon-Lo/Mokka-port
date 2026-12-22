@@ -220,9 +220,9 @@ ModelDockWidget::ModelDockWidget(QWidget* parent)
   // Header size
   QHeaderView* modelTreeHeader = this->modelTree->header();
   modelTreeHeader->setDefaultSectionSize(26);
-  modelTreeHeader->setResizeMode(LabelHeader, QHeaderView::Stretch);
-  modelTreeHeader->setResizeMode(VisibleHeader, QHeaderView::Fixed);
-  modelTreeHeader->setResizeMode(TrajectoryHeader, QHeaderView::Fixed);
+  modelTreeHeader->setSectionResizeMode(LabelHeader, QHeaderView::Stretch);
+  modelTreeHeader->setSectionResizeMode(VisibleHeader, QHeaderView::Fixed);
+  modelTreeHeader->setSectionResizeMode(TrajectoryHeader, QHeaderView::Fixed);
   // Segments
   QTreeWidgetItem* segmentsRoot = new QTreeWidgetItem(QStringList(QString("Segments")));
   segmentsRoot->setFont(LabelHeader, f);
@@ -979,7 +979,7 @@ void ModelDockWidget::loadConfiguration(const QString& filename)
       }
       // Synchronize the segment's infos and the corresponding mesh.
       for (int i = 0 ; i < segments.size() ; ++i)
-        segments[i].mesh->SetDefinition(segments[i].markerIds.toStdVector(), segments[i].links.toStdVector(), segments[i].faces.toStdVector());
+        segments[i].mesh->SetDefinition(mokkaToStdVector(segments[i].markerIds), mokkaToStdVector(segments[i].links), mokkaToStdVector(segments[i].faces));
     }
     else
       xmlReader.raiseError(QObject::tr("The file is not a Mokka Model Visual Configuration file."));

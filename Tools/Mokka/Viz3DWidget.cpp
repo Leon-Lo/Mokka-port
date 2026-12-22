@@ -116,10 +116,6 @@ void Viz3DWidget::initialize()
   style->AddObserver(vtkCommand::LeftButtonPressEvent, pickerMouseInteraction);
   style->AddObserver(vtkCommand::MouseMoveEvent, pickerMouseInteraction);
   style->AddObserver(vtkCommand::LeftButtonReleaseEvent, pickerMouseInteraction);
-#ifdef Q_OS_MAC
-  if (QSysInfo::MacintoshVersion == QSysInfo::MV_LEOPARD)
-    style->ActivateFixForRubberBandDrawing_MacOS1050(true);
-#endif
   this->GetRenderWindow()->GetInteractor()->SetInteractorStyle(style);
   pickerMouseInteraction->Delete();
   style->Delete();
@@ -369,7 +365,7 @@ void Viz3DWidget::renderToPng(const QString& filename)
 {
   vtkSmartPointer<vtkWindowToImageFilter> windowToImageFilter = vtkSmartPointer<vtkWindowToImageFilter>::New();
   windowToImageFilter->SetInput(this->GetRenderWindow());
-  windowToImageFilter->SetMagnification(1); 
+  windowToImageFilter->SetScale(1); 
   // windowToImageFilter->SetInputBufferTypeToRGBA(); //also record the alpha (transparency) channel
   windowToImageFilter->Update();
   vtkSmartPointer<vtkPNGWriter> writer = vtkSmartPointer<vtkPNGWriter>::New();
@@ -382,7 +378,7 @@ void Viz3DWidget::renderToJpeg(const QString& filename)
 {
   vtkSmartPointer<vtkWindowToImageFilter> windowToImageFilter = vtkSmartPointer<vtkWindowToImageFilter>::New();
   windowToImageFilter->SetInput(this->GetRenderWindow());
-  windowToImageFilter->SetMagnification(1); 
+  windowToImageFilter->SetScale(1); 
   // windowToImageFilter->SetInputBufferTypeToRGBA(); //also record the alpha (transparency) channel
   windowToImageFilter->Update();
   vtkSmartPointer<vtkJPEGWriter> writer = vtkSmartPointer<vtkJPEGWriter>::New();
@@ -397,7 +393,7 @@ void Viz3DWidget::renderToTiff(const QString& filename)
 {
   vtkSmartPointer<vtkWindowToImageFilter> windowToImageFilter = vtkSmartPointer<vtkWindowToImageFilter>::New();
   windowToImageFilter->SetInput(this->GetRenderWindow());
-  windowToImageFilter->SetMagnification(1); 
+  windowToImageFilter->SetScale(1); 
   // windowToImageFilter->SetInputBufferTypeToRGBA(); //also record the alpha (transparency) channel
   windowToImageFilter->Update();
   vtkSmartPointer<vtkTIFFWriter> writer = vtkSmartPointer<vtkTIFFWriter>::New();
