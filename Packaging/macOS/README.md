@@ -52,6 +52,25 @@ The script prints `OK` when no library comes from Homebrew.
 The app is `dist/Mokka.app` (about 160 MB).
 `macdeployqt` prints errors about QtSvg and the signature. The script fixes both.
 
+## Make a release
+
+Make a disk image of the self-contained app:
+
+```sh
+python3 source/Packaging/macOS/make_dmg.py dist/Mokka.app dist/Mokka-0.6-macOS-arm64.dmg
+```
+
+- The script adds the license files of all bundled libraries to the app.
+- The disk image holds the app, a link to Applications, install notes and the licenses.
+- The script prints `OK` and the packages without a license file. This list must be `none`.
+
+Then publish it on GitHub:
+
+1. Push all commits.
+2. Open Releases > Draft a new release.
+3. Make a new tag on `main`: `0.6-mac2`, `0.6-mac3`, ...
+4. Attach the `.dmg` file and publish.
+
 ## Open the app
 
 - Double-click `Mokka.app`, then use File > Open or drag a C3D file onto the window.
