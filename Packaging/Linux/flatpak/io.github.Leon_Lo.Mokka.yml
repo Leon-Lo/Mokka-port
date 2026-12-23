@@ -1,0 +1,95 @@
+# Flatpak manifest for Mokka (Mokka-port). See Packaging/Linux/README.md.
+id: io.github.Leon_Lo.Mokka
+runtime: org.kde.Platform
+runtime-version: '6.11'
+sdk: org.kde.Sdk
+command: Mokka
+finish-args:
+  - --share=ipc
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --device=dri
+  # Mokka opens videos next to the C3D files and writes exports beside them.
+  - --filesystem=home
+cleanup:
+  - /include
+  - /lib/cmake
+  - /lib/pkgconfig
+  - '*.a'
+
+modules:
+  # VTK with only the modules Mokka uses (the list in the top-level CMakeLists.txt).
+  - name: vtk
+    buildsystem: cmake-ninja
+    builddir: true
+    # No debug info: with it, some VTK files need 3.5 GB of memory each to compile.
+    build-options:
+      cflags: -g0
+      cxxflags: -g0
+    config-opts:
+      - -DCMAKE_BUILD_TYPE=Release
+      - -DBUILD_SHARED_LIBS=ON
+      - -DVTK_BUILD_TESTING=OFF
+      - -DVTK_BUILD_EXAMPLES=OFF
+      - -DVTK_BUILD_DOCUMENTATION=OFF
+      - -DVTK_WRAP_PYTHON=OFF
+      - -DVTK_WRAP_JAVA=OFF
+      - -DVTK_ENABLE_REMOTE_MODULES=OFF
+      - -DVTK_QT_VERSION=6
+      - -DVTK_GROUP_ENABLE_Imaging=DONT_WANT
+      - -DVTK_GROUP_ENABLE_MPI=DONT_WANT
+      - -DVTK_GROUP_ENABLE_Qt=DONT_WANT
+      - -DVTK_GROUP_ENABLE_Rendering=DONT_WANT
+      - -DVTK_GROUP_ENABLE_StandAlone=DONT_WANT
+      - -DVTK_GROUP_ENABLE_Views=DONT_WANT
+      - -DVTK_GROUP_ENABLE_Web=DONT_WANT
+      - -DVTK_MODULE_ENABLE_VTK_CommonCore=YES
+      - -DVTK_MODULE_ENABLE_VTK_CommonDataModel=YES
+      - -DVTK_MODULE_ENABLE_VTK_CommonExecutionModel=YES
+      - -DVTK_MODULE_ENABLE_VTK_CommonColor=YES
+      - -DVTK_MODULE_ENABLE_VTK_FiltersCore=YES
+      - -DVTK_MODULE_ENABLE_VTK_FiltersSources=YES
+      - -DVTK_MODULE_ENABLE_VTK_FiltersGeneral=YES
+      - -DVTK_MODULE_ENABLE_VTK_FiltersExtraction=YES
+      - -DVTK_MODULE_ENABLE_VTK_ChartsCore=YES
+      - -DVTK_MODULE_ENABLE_VTK_ViewsContext2D=YES
+      - -DVTK_MODULE_ENABLE_VTK_RenderingCore=YES
+      - -DVTK_MODULE_ENABLE_VTK_RenderingOpenGL2=YES
+      - -DVTK_MODULE_ENABLE_VTK_RenderingContext2D=YES
+      - -DVTK_MODULE_ENABLE_VTK_RenderingContextOpenGL2=YES
+      - -DVTK_MODULE_ENABLE_VTK_RenderingAnnotation=YES
+      - -DVTK_MODULE_ENABLE_VTK_RenderingFreeType=YES
+      - -DVTK_MODULE_ENABLE_VTK_RenderingLabel=YES
+      - -DVTK_MODULE_ENABLE_VTK_InteractionStyle=YES
+      - -DVTK_MODULE_ENABLE_VTK_InteractionWidgets=YES
+      - -DVTK_MODULE_ENABLE_VTK_IOImage=YES
+      - -DVTK_MODULE_ENABLE_VTK_IOGeometry=YES
+      - -DVTK_MODULE_ENABLE_VTK_GUISupportQt=YES
+    sources:
+      - type: archive
+        url: https://vtk.org/files/release/9.7/VTK-9.7.3.tar.gz
+        sha256: 2077156a0464382b36e88cf105e8ac82117ac65ea7dc317c05e70480a28df27d
+
+  - name: mokka
+    buildsystem: cmake-ninja
+    builddir: true
+    config-opts:
+      - -DCMAKE_BUILD_TYPE=Release
+      - -DCMAKE_POLICY_VERSION_MINIMUM=3.5
+      - -DBTK_USE_VISSUPPORT=ON
+      - -DBTK_USE_VTK=ON
+      - -DBUILD_TOOLS=ON
+      - -DBTK_INSTALL_NO_DEVELOPMENT=1
+    sources:
+      # Development: build the local source tree.
+      # For a release, replace this with:
+      #   - type: git
+      #     url: https://github.com/Leon-Lo/Mokka-port.git
+      #     tag: <release tag>
+      #     commit: <commit of that tag>
+      - type: dir
+        path: ../../..
+        skip:
+          - build-linux
+          - build-flatpak
+          - .flatpak-builder

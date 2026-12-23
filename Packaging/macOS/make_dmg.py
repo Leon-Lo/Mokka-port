@@ -118,7 +118,7 @@ def main(app, dmg):
               "Qt is used under the LGPL 3. The Qt libraries are separate files in",
               "Mokka.app/Contents/Frameworks, so you can replace them with your own build.",
               "Qt source code: https://download.qt.io/official_releases/qt/",
-              "Source code of this port: https://github.com/Leon-Lo/Mokka-mac", ""]
+              "Source code of this port: https://github.com/Leon-Lo/Mokka-port", ""]
     notices = "\n".join(lines)
     with open(os.path.join(lic_dir, "THIRD_PARTY_NOTICES.txt"), "w") as fh:
         fh.write(notices)

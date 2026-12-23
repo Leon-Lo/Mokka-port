@@ -19,11 +19,11 @@ Use the Homebrew `cmake` (`/opt/homebrew/bin/cmake`). Qt 6 needs CMake 3.25 or l
 Put the source in a folder `source`, with the build next to it:
 
 ```sh
-mkdir mokka-mac && cd mokka-mac
-git clone https://github.com/Leon-Lo/mokka-mac.git source
+mkdir mokka && cd mokka
+git clone https://github.com/Leon-Lo/Mokka-port.git source
 ```
 
-Run these commands in `mokka-mac`:
+Run these commands in `mokka`:
 
 ```sh
 /opt/homebrew/bin/cmake -S source -B build -G Ninja \
@@ -68,7 +68,7 @@ Then publish it on GitHub:
 
 1. Push all commits.
 2. Open Releases > Draft a new release.
-3. Make a new tag on `main`: `0.6-mac2`, `0.6-mac3`, ...
+3. Make a new tag on `main`: `v0.6-mac2`, `v0.6-mac3`, ...
 4. Attach the `.dmg` file and publish.
 
 ## Open the app
