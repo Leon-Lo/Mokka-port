@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Mokka
+GenericName=Motion Capture Viewer
+Comment=View and edit motion capture data (C3D, force plates, video)
+Exec=Mokka %f
+Icon=io.github.Leon_Lo.Mokka
+Terminal=false
+Categories=Science;DataVisualization;Qt;
+Keywords=biomechanics;motion capture;mocap;C3D;gait;force plate;
+MimeType=application/x-c3d;application/x-trc;application/x-trb;application/x-anc;application/x-anb;application/x-tdf;
+StartupWMClass=Mokka

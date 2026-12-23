@@ -45,6 +45,7 @@ About::About(QWidget* parent)
   this->release->setAttribute(Qt::WA_MacSmallSize);
   this->copyright->setAttribute(Qt::WA_MacSmallSize);
   this->rights->setAttribute(Qt::WA_MacSmallSize);
+  this->port->setAttribute(Qt::WA_MacSmallSize);
 #endif
   
   this->release->setText("Mokka version " + QString(MOKKA_VERSION_STRING));

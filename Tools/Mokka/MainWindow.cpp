@@ -639,7 +639,12 @@ void MainWindow::help()
 #elif defined(Q_OS_WIN)
   QDesktopServices::openUrl(QUrl("file:///" + QCoreApplication::applicationDirPath() + "/MokkaHelp/index.html", QUrl::TolerantMode));
 #elif defined(Q_OS_LINUX)
-  QDesktopServices::openUrl(QUrl("file:///" + QString(MOKKA_LINUX_SHARE_PATH) + "/doc/btk/mokka/index.html", QUrl::TolerantMode));
+  // Linux port: use the installed help if it exists. Else open the online help.
+  const QString localHelp = QString(MOKKA_LINUX_SHARE_PATH) + "/doc/btk/mokka/index.html";
+  if (QFile::exists(localHelp))
+    QDesktopServices::openUrl(QUrl::fromLocalFile(localHelp));
+  else
+    QDesktopServices::openUrl(QUrl("https://biomechanical-toolkit.github.io/docs/Mokka/index.html"));
 #endif
 };
 

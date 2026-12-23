@@ -126,6 +126,19 @@
       </widget>
      </item>
      <item>
+      <widget class="QLabel" name="port">
+       <property name="text">
+        <string>macOS and Linux port © 2026 Leon-Lo: &lt;a href=&quot;https://github.com/Leon-Lo/Mokka-port&quot;&gt;github.com/Leon-Lo/Mokka-port&lt;/a&gt;</string>
+       </property>
+       <property name="alignment">
+        <set>Qt::AlignCenter</set>
+       </property>
+       <property name="openExternalLinks">
+        <bool>true</bool>
+       </property>
+      </widget>
+     </item>
+     <item>
       <widget class="QLabel" name="rights">
        <property name="text">
         <string>All Rights Reserved.</string>

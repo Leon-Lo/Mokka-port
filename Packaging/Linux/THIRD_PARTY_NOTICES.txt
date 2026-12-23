@@ -1,0 +1,18 @@
+Mokka (Mokka-port) - third-party notices
+
+Mokka and the Biomechanical ToolKit (BTK)
+  Copyright (c) 2009-2013, Arnaud Barre
+  Copyright (c) 2026, Leon-Lo (macOS and Linux port)
+  BSD 3-Clause. See Mokka-BTK-Copyright.txt.
+
+Libraries built into Mokka:
+  Open3DMotion  (c) 2004-2012 Joel Mitchelson, Charnwood Dynamics Ltd.  BSD 3-Clause  Open3DMotion-LICENSE.txt
+  ParserCmdLine (c) 2009-2013 Arnaud Barre                              BSD 3-Clause  ParserCmdLine-COPYING.txt
+  pugixml 1.2   (c) 2006-2012 Arseny Kapoulkine                         MIT           pugixml-readme.txt
+  zlib/minizip  (c) 1995-2012 Jean-loup Gailly, Mark Adler              zlib          zlib-README.txt
+  Eigen 3       (c) Eigen authors                                       MPL-2.0       Eigen-COPYING.MPL2.txt
+  libb64        Chris Venter                                            Public domain libb64-LICENSE.txt
+
+Libraries linked at runtime:
+  VTK 9   BSD 3-Clause (in the Flatpak: /app/share/licenses/VTK, otherwise your distribution's VTK package)
+  Qt 6    LGPL-3.0 (provided by the KDE runtime or your distribution)

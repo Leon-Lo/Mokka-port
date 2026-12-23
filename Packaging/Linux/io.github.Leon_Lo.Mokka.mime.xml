@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+  <mime-type type="application/x-c3d">
+    <comment>C3D motion capture file</comment>
+    <glob pattern="*.c3d"/>
+  </mime-type>
+  <mime-type type="application/x-trc">
+    <sub-class-of type="text/plain"/>
+    <comment>TRC marker trajectory file</comment>
+    <glob pattern="*.trc"/>
+  </mime-type>
+  <mime-type type="application/x-trb">
+    <comment>Motion Analysis TRB marker file</comment>
+    <glob pattern="*.trb"/>
+  </mime-type>
+  <mime-type type="application/x-anc">
+    <sub-class-of type="text/plain"/>
+    <comment>Motion Analysis ANC analog file</comment>
+    <glob pattern="*.anc"/>
+  </mime-type>
+  <mime-type type="application/x-anb">
+    <comment>Motion Analysis ANB analog file</comment>
+    <glob pattern="*.anb"/>
+  </mime-type>
+  <mime-type type="application/x-tdf">
+    <comment>BTS Bioengineering TDF file</comment>
+    <glob pattern="*.tdf"/>
+  </mime-type>
+</mime-info>

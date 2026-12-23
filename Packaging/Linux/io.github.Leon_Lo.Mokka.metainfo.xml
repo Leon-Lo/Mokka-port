@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.Leon_Lo.Mokka</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>BSD-3-Clause AND MIT AND Zlib AND MPL-2.0</project_license>
+  <name>Mokka</name>
+  <summary>View and edit motion capture data</summary>
+  <developer id="io.github.leon_lo">
+    <name>Leon-Lo</name>
+  </developer>
+  <description>
+    <p>
+      Mokka shows and edits motion capture data: markers, analog channels,
+      force plates, events and video. It reads C3D and other formats from
+      Vicon, Motion Analysis, BTS, Codamotion, AMTI and Delsys.
+    </p>
+    <p>
+      This is an unofficial port of Mokka 0.6 to Qt 6 and VTK 9.
+      Mokka and the Biomechanical ToolKit (BTK) were written by Arnaud Barré (2009-2013).
+      The port is largely AI-coded with Claude and has had no full code review.
+      Always check results against your original data.
+    </p>
+  </description>
+  <launchable type="desktop-id">io.github.Leon_Lo.Mokka.desktop</launchable>
+  <url type="homepage">https://github.com/Leon-Lo/Mokka-port</url>
+  <url type="bugtracker">https://github.com/Leon-Lo/Mokka-port/issues</url>
+  <url type="help">https://biomechanical-toolkit.github.io/docs/Mokka/index.html</url>
+  <url type="vcs-browser">https://github.com/Leon-Lo/Mokka-port</url>
+  <screenshots>
+    <screenshot type="default">
+      <caption>Main window with 3D view and charts</caption>
+      <image>https://raw.githubusercontent.com/Leon-Lo/Mokka-port/main/Documentation/Mokka/images/linux/main.png</image>
+    </screenshot>
+  </screenshots>
+  <content_rating type="oars-1.1"/>
+  <provides>
+    <binary>Mokka</binary>
+    <mediatype>application/x-c3d</mediatype>
+  </provides>
+  <categories>
+    <category>Science</category>
+    <category>Education</category>
+  </categories>
+  <releases>
+    <release version="0.6" date="2026-12-23">
+      <description>
+        <p>First Linux release of the port: Qt 6, VTK 9, Qt Multimedia video player.</p>
+      </description>
+    </release>
+  </releases>
+</component>
