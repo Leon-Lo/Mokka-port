@@ -48,7 +48,8 @@ static const int WBound = 10;
 static const int WSlider = 10;
 static const int TopMargin = 10;
 static const int BottomMargin = 30;
-static const int LeftMargin = 60;
+static const int LabelGap = 20; // Between the labels and the time axis
+static int LeftMargin = 60; // Minimum. Adapted to the width of the labels in the constructor.
 static const int RightMargin = 30;
 #ifdef Q_WS_WIN
 static const qreal EventRelativePosY = 13.0;
@@ -82,6 +83,8 @@ TimeEventBarWidget::TimeEventBarWidget(QWidget* parent)
   f.setPointSize(10); this->setFont(f);
   this->m_Fm = QFontMetrics(f);
 #endif
+  for (int i = 0 ; i < this->m_EventContexts.count() ; ++i)
+    LeftMargin = qMax(LeftMargin, this->m_Fm.horizontalAdvance(this->m_EventContexts[i]) + 2 + LabelGap);
   this->m_Mode = None;
   this->m_MovingEventIndex = -1;
   this->mp_Rubber = new QRubberBand(QRubberBand::Rectangle, this);
@@ -223,7 +226,7 @@ void TimeEventBarWidget::paintEvent(QPaintEvent* event)
   for (int i = 0 ; i < 3 ; ++i)
   {
     // Context
-    painter.drawText(0, i * yStep * hStep + 2 + TopMargin, LeftMargin - 20, yStep * hStep, Qt::AlignLeft | Qt::AlignBottom, this->m_EventContexts[i]);
+    painter.drawText(0, i * yStep * hStep + 2 + TopMargin, LeftMargin - LabelGap, yStep * hStep, Qt::AlignLeft | Qt::AlignBottom, this->m_EventContexts[i]);
     // Base (time axis)
     qreal tStep = (21 - i * yStep) * hStep + TopMargin;
     painter.drawLine(LeftMargin, tStep, xMax, tStep);
