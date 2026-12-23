@@ -227,7 +227,7 @@ void GaitEventDetectionDialog::initialize(const Acquisition* const acq)
     QHBoxLayout* layout = new QHBoxLayout(wdg);
     layout->addWidget(cb);
     layout->setAlignment(Qt::AlignVCenter);
-    layout->setMargin(0);
+    layout->setContentsMargins(0, 0, 0, 0);
     cb->setMaximumHeight(20);
     this->manualMappingTable->setCellWidget(i,2, wdg);
 #else

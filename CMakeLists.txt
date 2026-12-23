@@ -12,9 +12,14 @@ SET(CMAKE_CXX_STANDARD_REQUIRED ON)
 # (std::binder1st/2nd, 'register', dynamic exception specifications).
 # Qt 6 and VTK 9 need C++17, so keep the old features available.
 IF(CMAKE_CXX_COMPILER_ID MATCHES "Clang|GNU")
-  ADD_COMPILE_DEFINITIONS(_LIBCPP_ENABLE_CXX17_REMOVED_BINDERS _LIBCPP_ENABLE_CXX17_REMOVED_UNARY_BINARY_FUNCTION _LIBCPP_ENABLE_CXX17_REMOVED_AUTO_PTR
-    EIGEN_DONT_VECTORIZE) # The NEON code of Eigen 3.0 is for 32-bit ARM only.
-  ADD_COMPILE_OPTIONS($<$<COMPILE_LANGUAGE:CXX,OBJCXX>:-Wno-register> $<$<COMPILE_LANGUAGE:CXX,OBJCXX>:-Wno-dynamic-exception-spec> $<$<COMPILE_LANGUAGE:CXX,OBJCXX>:-Wno-deprecated-declarations>)
+  # The NEON code of Eigen 3.0 is for 32-bit ARM only, and its SSE code is untested with recent compilers.
+  ADD_COMPILE_DEFINITIONS(EIGEN_DONT_VECTORIZE)
+  ADD_COMPILE_OPTIONS($<$<COMPILE_LANGUAGE:CXX,OBJCXX>:-Wno-deprecated-declarations>)
+ENDIF()
+IF(CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+  # libc++ (macOS) hides these C++17-removed features unless asked. libstdc++ (Linux) still has them.
+  ADD_COMPILE_DEFINITIONS(_LIBCPP_ENABLE_CXX17_REMOVED_BINDERS _LIBCPP_ENABLE_CXX17_REMOVED_UNARY_BINARY_FUNCTION _LIBCPP_ENABLE_CXX17_REMOVED_AUTO_PTR)
+  ADD_COMPILE_OPTIONS($<$<COMPILE_LANGUAGE:CXX,OBJCXX>:-Wno-register> $<$<COMPILE_LANGUAGE:CXX,OBJCXX>:-Wno-dynamic-exception-spec>)
 ENDIF()
 
 # BTK version number.
