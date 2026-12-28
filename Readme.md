@@ -1,11 +1,16 @@
-# Mokka for macOS and Linux
+# Mokka for macOS and Linux: C3D motion capture viewer
 
-Mokka 0.6, the motion capture viewer and editor from the Biomechanical ToolKit (BTK), ported to current systems.
+Open, view and edit C3D files on a Mac with Apple Silicon or on Linux.
+This is Mokka 0.6, the motion capture viewer and editor from the Biomechanical ToolKit (BTK), ported to current systems.
 
-Mokka shows and edits motion capture data: markers, analog channels, force plates, events and video.
+Mokka shows and edits motion capture data for biomechanics and gait analysis: markers, analog channels (such as EMG), force plates, events and video.
 It reads C3D and other formats from Vicon, Motion Analysis, BTS, Codamotion, AMTI and Delsys.
 
 This is an unofficial port of the original Mokka. It uses Qt 6, VTK 9 and Qt Multimedia.
+
+![Mokka with a C3D gait file: 3D marker view, marker and EMG charts, and event timeline](Documentation/Mokka/images/linux/main.png)
+
+*Screenshot of the original Mokka on Linux (2012). The port has the same layout, but looks slightly different.*
 
 ## Download
 
