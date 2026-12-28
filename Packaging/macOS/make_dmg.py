@@ -7,10 +7,16 @@ Run it after fix_bundle.py. The script:
 2. Copies the license files of these packages into the app
    (Contents/Resources/Licenses) and writes THIRD_PARTY_NOTICES.txt.
 3. Signs the app again (ad-hoc signature).
-4. Makes the disk image with the app, a link to /Applications,
-   the license files and short install notes.
+4. Makes the disk image: the app, a link to /Applications and a background
+   with an arrow. The licenses are inside the app.
 
-Usage: make_dmg.py path/to/Mokka.app path/to/output.dmg
+Needs create-dmg (brew install create-dmg). It uses the Finder to place the
+icons, so macOS may ask once for permission to control the Finder.
+
+Usage: make_dmg.py [--image-only] path/to/Mokka.app path/to/output.dmg
+
+--image-only skips steps 1 to 3. Use it to make a new disk image of an app
+that already contains its licenses, for example the app of a release.
 """
 
 import glob
@@ -30,28 +36,6 @@ LICENSE_PATTERNS = ["LICENSE*", "LICENCE*", "COPYING*", "Copyright*", "NOTICE*",
 LGPL3_TEXT = glob.glob(CELLAR + "/nettle/*/COPYING.LESSERv3")
 GPL3_TEXT = glob.glob(CELLAR + "/coreutils/*/COPYING")
 
-INSTALL_NOTES = """Mokka for macOS (Apple Silicon)
-================================
-
-Install
-- Drag Mokka.app onto the Applications folder.
-- First start: right-click Mokka.app, select Open, then Open again.
-  The app has no Apple notarization, so macOS asks once.
-
-Requirements
-- A Mac with Apple Silicon (M1 or later)
-- macOS 27 or later
-
-No warranty
-This is a hobby port, provided as is. It may contain bugs, and it has
-had no full code review. Use it at your own risk. Always check results
-against your original data before you use them in research.
-
-Licenses
-Mokka and BTK: BSD 3-Clause (see Licenses/Mokka-BTK-Copyright.txt).
-The other libraries and their licenses: see THIRD_PARTY_NOTICES.txt.
-"""
-
 
 def run(*args):
     return subprocess.run(args, check=True, capture_output=True, text=True).stdout
@@ -66,8 +50,8 @@ def formula_of(name):
     return os.path.relpath(hits[0], CELLAR).split(os.sep)[0]
 
 
-def main(app, dmg):
-    app = os.path.abspath(app)
+def add_licenses(app):
+    """Add the license files and notices to the app, then sign it (steps 1 to 3)."""
     fw_dir = os.path.join(app, "Contents", "Frameworks")
     lic_dir = os.path.join(app, "Contents", "Resources", "Licenses")
     shutil.rmtree(lic_dir, ignore_errors=True)
@@ -125,28 +109,49 @@ def main(app, dmg):
 
     # 3. Sign again: the app changed.
     run("codesign", "--force", "--deep", "--sign", "-", app)
-    run("codesign", "--verify", "--deep", "--strict", app)
-
-    # 4. Disk image.
-    with tempfile.TemporaryDirectory() as stage:
-        shutil.copytree(app, os.path.join(stage, "Mokka.app"), symlinks=True)
-        os.symlink("/Applications", os.path.join(stage, "Applications"))
-        shutil.copytree(lic_dir, os.path.join(stage, "Licenses"))
-        shutil.copy(os.path.join(lic_dir, "THIRD_PARTY_NOTICES.txt"), stage)
-        with open(os.path.join(stage, "Read Me.txt"), "w") as fh:
-            fh.write(INSTALL_NOTES)
-        if os.path.exists(dmg):
-            os.remove(dmg)
-        run("hdiutil", "create", "-volname", "Mokka", "-srcfolder", stage,
-            "-fs", "HFS+", "-format", "UDZO", "-ov", dmg)
-
-    print("OK: %s" % dmg)
     print("Packages: %d. Without a license file: %s" % (len(info), ", ".join(missing) or "none"))
     if unknown:
         print("Not found in Homebrew: %s" % ", ".join(unknown))
 
 
+def make_image(app, dmg):
+    """Make the disk image (step 4)."""
+    # One background file with the normal and the Retina size.
+    with tempfile.TemporaryDirectory() as tmp:
+        stage = os.path.join(tmp, "stage")
+        shutil.copytree(app, os.path.join(stage, "Mokka.app"), symlinks=True)
+        background = os.path.join(tmp, "background.tiff")
+        run("tiffutil", "-cathidpicheck", os.path.join(HERE, "dmg_background.png"),
+            os.path.join(HERE, "dmg_background@2x.png"), "-out", background)
+        if os.path.exists(dmg):
+            os.remove(dmg)
+        # The positions match the arrow in dmg_background.svg.
+        subprocess.run(["create-dmg", "--volname", "Mokka",
+                        "--volicon", os.path.join(app, "Contents", "Resources", "Mokka.icns"),
+                        "--background", background,
+                        "--window-pos", "200", "120", "--window-size", "600", "400",
+                        "--icon-size", "128", "--text-size", "13",
+                        "--icon", "Mokka.app", "150", "180", "--hide-extension", "Mokka.app",
+                        "--app-drop-link", "450", "180",
+                        "--filesystem", "HFS+", "--format", "UDZO", "--no-internet-enable",
+                        dmg, stage], check=True)
+
+
+def main(app, dmg, image_only):
+    app = os.path.abspath(app)
+    if not shutil.which("create-dmg"):
+        sys.exit("create-dmg not found. Install it with: brew install create-dmg")
+    if not image_only:
+        add_licenses(app)
+    elif not os.path.isfile(os.path.join(app, "Contents", "Resources", "Licenses", "THIRD_PARTY_NOTICES.txt")):
+        sys.exit("The app contains no licenses. Run without --image-only.")
+    run("codesign", "--verify", "--deep", "--strict", app)
+    make_image(app, dmg)
+    print("OK: %s" % dmg)
+
+
 if __name__ == "__main__":
-    if len(sys.argv) != 3:
+    args = [a for a in sys.argv[1:] if a != "--image-only"]
+    if len(args) != 2:
         sys.exit(__doc__)
-    main(sys.argv[1], sys.argv[2])
+    main(args[0], args[1], "--image-only" in sys.argv)

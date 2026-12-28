@@ -57,11 +57,15 @@ The app is `dist/Mokka.app` (about 160 MB).
 Make a disk image of the self-contained app:
 
 ```sh
+brew install create-dmg
 python3 source/Packaging/macOS/make_dmg.py dist/Mokka.app dist/Mokka-0.6-macOS-arm64.dmg
 ```
 
 - The script adds the license files of all bundled libraries to the app.
-- The disk image holds the app, a link to Applications, install notes and the licenses.
+- The disk image shows the app, an arrow and the Applications folder. The licenses are inside the app.
+- macOS may ask for permission to control the Finder. Allow it, or the icons are not placed.
+- To make a new disk image of a released app, copy the app out of the old image and add `--image-only`.
+- The background is `dmg_background.svg`. After a change, export it again as PNG in 600x400 and 1200x800 (`@2x`).
 - The script prints `OK` and the packages without a license file. This list must be `none`.
 
 Then publish it on GitHub:
@@ -79,7 +83,7 @@ Then publish it on GitHub:
 
 The app has an ad-hoc signature only. It is not notarized.
 On another Mac, macOS blocks the first start.
-Right-click the app, select Open, then Open again.
+Try to open it once, then go to System Settings > Privacy & Security, scroll down and click Open Anyway.
 
 ## Differences from Mokka 0.6
 

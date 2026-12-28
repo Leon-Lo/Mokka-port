@@ -22,7 +22,7 @@ All versions and release notes: [Releases](https://github.com/Leon-Lo/Mokka-port
 
 1. Open the `.dmg` and drag `Mokka.app` into Applications.
 2. The first start is blocked, because the app is not notarized.
-   Right-click `Mokka.app`, select Open, then Open again.
+   Try to open it once, then go to System Settings > Privacy & Security, scroll down and click Open Anyway.
 
 ### Linux
 
