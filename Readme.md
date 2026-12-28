@@ -8,9 +8,7 @@ It reads C3D and other formats from Vicon, Motion Analysis, BTS, Codamotion, AMT
 
 This is an unofficial port of the original Mokka. It uses Qt 6, VTK 9 and Qt Multimedia.
 
-![Mokka with a C3D gait file: 3D marker view, marker and EMG charts, and event timeline](Documentation/Mokka/images/linux/main.png)
-
-*Screenshot of the original Mokka on Linux (2012). The port has the same layout, but looks slightly different.*
+![Mokka with a C3D gait file: 3D view with markers and force plates, force and EMG charts, and gait event timeline](Documentation/Mokka/images/port/main.png)
 
 ## Download
 
