@@ -68,8 +68,9 @@ Then publish it on GitHub:
 
 1. Push all commits.
 2. Open Releases > Draft a new release.
-3. Make a new tag on `main`: `v0.6-mac2`, `v0.6-mac3`, ...
-4. Attach the `.dmg` file and publish.
+3. Make a new tag on `main`: `v0.6-2`, `v0.6-3`, ... One release holds the macOS and Linux files.
+4. Attach the `.dmg` and the Linux `.flatpak`, then publish.
+5. Update both download links in the main [Readme.md](../../Readme.md).
 
 ## Open the app
 

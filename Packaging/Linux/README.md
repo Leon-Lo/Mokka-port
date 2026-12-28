@@ -65,9 +65,9 @@ Then publish it on GitHub:
 
 1. Push all commits.
 2. Open Releases > Draft a new release.
-3. Make a new tag on `main`: `v0.6-linux1`, `v0.6-linux2`, ...
-4. Attach `Mokka-0.6-linux-x86_64.flatpak` and publish.
-5. Update the Linux download link in the main [Readme.md](../../Readme.md) if the tag or file name changed.
+3. Make a new tag on `main`: `v0.6-2`, `v0.6-3`, ... One release holds the macOS and Linux files.
+4. Attach `Mokka-0.6-linux-x86_64.flatpak` and the macOS `.dmg`, then publish.
+5. Update both download links in the main [Readme.md](../../Readme.md).
 
 ## Native build (development)
 

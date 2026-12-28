@@ -11,8 +11,8 @@ This is an unofficial port of the original Mokka. It uses Qt 6, VTK 9 and Qt Mul
 
 | Platform | Download | Requirements |
 |---|---|---|
-| macOS | [Mokka-0.6-macOS-arm64.dmg](https://github.com/Leon-Lo/Mokka-port/releases/download/v0.6-mac1/Mokka-0.6-macOS-arm64.dmg) | Mac with Apple Silicon (M1 or later) |
-| Linux | [Mokka-0.6-linux-x86_64.flatpak](https://github.com/Leon-Lo/Mokka-port/releases/download/v0.6-linux1/Mokka-0.6-linux-x86_64.flatpak) | 64-bit PC (x86_64), any distribution with Flatpak |
+| macOS | [Mokka-0.6-macOS-arm64.dmg](https://github.com/Leon-Lo/Mokka-port/releases/download/v0.6-1/Mokka-0.6-macOS-arm64.dmg) | Mac with Apple Silicon (M1 or later) |
+| Linux | [Mokka-0.6-linux-x86_64.flatpak](https://github.com/Leon-Lo/Mokka-port/releases/download/v0.6-1/Mokka-0.6-linux-x86_64.flatpak) | 64-bit PC (x86_64), any distribution with Flatpak |
 
 All versions and release notes: [Releases](https://github.com/Leon-Lo/Mokka-port/releases).
 
